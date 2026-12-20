@@ -1,6 +1,6 @@
 # Clear-Eyed Skills
 
-**English** | [简体中文](README_ZH.md)
+**English** | [简体中文](README_ZH.md) · [Changelog](CHANGELOG.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-16A34A)](#30-second-quick-start)
@@ -89,4 +89,4 @@ Both reading skills share the same six-question path at two levels of depth:
 
 ## Development & License
 
-[`skill-src/`](skill-src) (`shared/`, `reading/`, `review/`) is the single source of truth for all four self-contained packages in [`skills/`](skills). Run `python3 scripts/sync_skills.py` to rebuild and `python3 scripts/sync_skills.py --check` to verify template sync, metadata, privacy hygiene, [`evals/cases.yaml`](evals/cases.yaml), and [`tests/test_inspect_project.py`](tests/test_inspect_project.py). Showcase visuals render from [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html), [`assets/review-demo.html`](assets/review-demo.html), and [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) (`#en` for English). See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), and [MIT License](LICENSE).
+[`skill-src/`](skill-src) (`shared/`, `reading/`, `review/`) is the single source of truth for all four self-contained packages in [`skills/`](skills). Run `python3 scripts/sync_skills.py` to rebuild and `python3 scripts/sync_skills.py --check` to verify template sync, metadata, privacy hygiene, [`evals/cases.yaml`](evals/cases.yaml), and [`tests/test_inspect_project.py`](tests/test_inspect_project.py). Showcase visuals render from [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html), [`assets/review-demo.html`](assets/review-demo.html), and [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) (`#en` for English). See [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), and [MIT License](LICENSE).

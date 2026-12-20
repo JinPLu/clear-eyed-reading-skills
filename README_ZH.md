@@ -1,6 +1,6 @@
 # Clear-Eyed Skills · 祛魅阅读与复查
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** · [更新日志](CHANGELOG_ZH.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![零依赖](https://img.shields.io/badge/依赖-零第三方依赖-16A34A)](#30-秒上手)
@@ -89,4 +89,4 @@ cp -R clear-eyed-skills/skills/clear-eyed-* /path/to/skills/
 
 ## 开发维护与许可
 
-[`skill-src/`](skill-src)（`shared/`、`reading/`、`review/`）是四个自包含目录 [`skills/`](skills) 的唯一源码；修改后运行 `python3 scripts/sync_skills.py` 重新生成，运行 `python3 scripts/sync_skills.py --check` 校验模板同步、元数据规范、开源隐私脱敏、[`evals/cases.yaml`](evals/cases.yaml) 与 [`tests/test_inspect_project.py`](tests/test_inspect_project.py)。配图由 [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html)、[`assets/review-demo.html`](assets/review-demo.html) 与 [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) 渲染（加 `#en` 切换英文版）。详见 [`CONTRIBUTING.md`](CONTRIBUTING.md)、[`SECURITY.md`](SECURITY.md) 与 [MIT License](LICENSE)。
+[`skill-src/`](skill-src)（`shared/`、`reading/`、`review/`）是四个自包含目录 [`skills/`](skills) 的唯一源码；修改后运行 `python3 scripts/sync_skills.py` 重新生成，运行 `python3 scripts/sync_skills.py --check` 校验模板同步、元数据规范、开源隐私脱敏、[`evals/cases.yaml`](evals/cases.yaml) 与 [`tests/test_inspect_project.py`](tests/test_inspect_project.py)。配图由 [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html)、[`assets/review-demo.html`](assets/review-demo.html) 与 [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) 渲染（加 `#en` 切换英文版）。详见 [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md)、[`SECURITY.md`](SECURITY.md) 与 [MIT License](LICENSE)。
