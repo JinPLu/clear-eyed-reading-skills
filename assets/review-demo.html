@@ -1,0 +1,297 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Clear-Eyed Review — PR &amp; Mainline Demo</title>
+<style>
+  :root {
+    --paper: #F6F0E2;
+    --term-bg: #17181C;
+    --term-bar: #22242A;
+    --term-code: #101114;
+    --term-border: #32353E;
+    --ink: #ECE9E1;
+    --muted: #9B988E;
+    --dim: #6E6C64;
+    --amber: #F0A83C;
+    --teal: #5CC2CE;
+    --green: #73C991;
+    --coral: #F28B82;
+    --rule: #2A2D35;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; background: var(--paper); }
+  body {
+    padding: 26px 30px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    background-image: radial-gradient(rgba(120,100,60,.07) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  .window {
+    background: var(--term-bg);
+    border: 1.5px solid var(--term-border);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(24, 22, 18, 0.22);
+    overflow: hidden;
+    color: var(--ink);
+  }
+  .titlebar {
+    background: var(--term-bar);
+    border-bottom: 1px solid var(--term-border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #FF5F56; }
+  .dot.y { background: #FFBD2E; }
+  .dot.g { background: #27C93F; }
+  .title {
+    margin-left: 10px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .badge {
+    margin-left: auto;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--teal);
+    background: rgba(92, 194, 206, 0.12);
+    border: 1px solid rgba(92, 194, 206, 0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .content { padding: 18px 24px 22px; display: flex; flex-direction: column; gap: 13px; }
+  .prompt-box {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--term-border);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.6px;
+    color: #FFFFFF;
+    display: flex;
+    gap: 9px;
+    align-items: baseline;
+  }
+  .prompt-box .chev { color: var(--amber); font-weight: 700; }
+  .prompt-box .cmd { color: var(--teal); font-weight: 600; }
+  .trace {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.4px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 2px;
+  }
+  .trace .ok { color: var(--green); }
+  .sec { display: flex; flex-direction: column; gap: 7px; border-top: 1px solid var(--rule); padding-top: 11px; }
+  .sec:first-of-type { border-top: none; padding-top: 2px; }
+  h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 0.2px;
+  }
+  p, li {
+    font-size: 13.8px;
+    line-height: 1.52;
+    color: var(--ink);
+  }
+  body.zh p, body.zh li { font-size: 14px; line-height: 1.58; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: rgba(255,255,255,0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #F4EFE6;
+  }
+  b, strong { color: #FFFFFF; font-weight: 650; }
+  .hl { color: var(--amber); font-weight: 650; }
+  pre.snap {
+    background: var(--term-code);
+    border: 1px solid var(--term-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: Menlo, "SF Mono", Monaco, "PingFang SC", monospace;
+    font-size: 12.4px;
+    line-height: 1.52;
+    color: #E5E2D9;
+    white-space: pre;
+    overflow: hidden;
+  }
+  body.zh pre.snap { font-size: 12.8px; line-height: 1.58; }
+  pre.snap .hdr { color: var(--teal); font-weight: 600; }
+  pre.snap .sep { color: var(--dim); }
+  pre.snap .k { color: var(--amber); font-weight: 600; }
+  pre.snap .run { color: var(--green); }
+  .mech-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: start;
+    margin-top: 2px;
+  }
+  pre.diag {
+    background: var(--term-code);
+    border: 1px solid var(--term-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: Menlo, "SF Mono", Monaco, monospace;
+    font-size: 12.2px;
+    line-height: 1.08;
+    color: #E5E2D9;
+    white-space: pre;
+  }
+  pre.diag .new { color: var(--amber); font-weight: 600; }
+  pre.diag .bad { color: var(--coral); font-weight: 600; }
+  pre.diag .old { color: var(--muted); }
+  ul.bullets { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  ul.bullets li { font-size: 13.3px; line-height: 1.48; }
+  body.zh ul.bullets li { font-size: 13.6px; line-height: 1.55; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="title" id="win-title"></span>
+    <span class="badge" id="win-badge"></span>
+  </div>
+  <div class="content" id="root"></div>
+</div>
+
+<script>
+const DATA = {
+  en: {
+    winTitle: "agent session — clear-eyed-review (Quick Review · Read-Only · ~2 min)",
+    winBadge: "PR diff + raw logs · 0 files modified",
+    cmd: "/clear-eyed-review",
+    arg: "Check our 900-line custom cache & retry PR before we merge and relaunch the full eval",
+    trace: "Read-only check · feat/rag-cache@a4c91e2 · 200 raw request traces, runner.py → score_summary.py & httpx pool docs",
+    sections: `
+      <div class="sec">
+        <h2>1. What is the call, and where do we stand?</h2>
+        <p><b>Hold the 900-line cache merge, and let the active baseline run (<code>88%</code> done) finish.</b> Raw request traces show P99 latency comes from recreating TLS connections on every retry rather than repeated queries, while the PR's new timeout filter drops timed-out tasks from the denominator — inflating accuracy from <code>71.4%</code> to an illusory <code>84.2%</code>.</p>
+<pre class="snap"><span class="hdr">Snapshot · feat/rag-cache@a4c91e2 · checked PR diff + 200 raw traces</span>
+<span class="sep">──────────────────────────────────────────────────────────────────────────────────────────</span>
+<span class="k">Got     </span> | Working retrieval pipeline + reproducible 200-query benchmark harness
+<span class="k">Decide  </span> | Hold custom cache &amp; filter PR; switch to shared client pool + fixed 200-task denominator
+<span class="k">Learned </span> | Exact duplicate queries are only 3.5% (7/200); P99 spike comes from 3x cold TLS retries
+<span class="k">Not done</span> | P99 latency is still 1.84s vs. the &lt;600ms target; true full-set accuracy is 71.4% (142/200)
+<span class="k">Running </span> | <span class="run">Baseline 200-query eval on worker-2 (176/200 done, ~6 min left) — let it finish</span></pre>
+      </div>
+      <div class="sec">
+        <h2>2. What breaks or misleads if we ship this as written?</h2>
+        <div class="mech-grid">
+<pre class="diag">    200 benchmark queries
+              │
+              ▼
+┌───────────────────────────┐
+│ query_cache (900 LoC)     │ <span class="new">← ★ hits 7/200 (3.5%)</span>
+└─────────────┬─────────────┘
+              │ 193 misses → new client/retry
+              ▼
+┌───────────────────────────┐
+│ search_rpc (3x ~490ms)    │ <span class="old">← ○ real bottleneck</span>
+└─────────────┬─────────────┘
+              │ 169 ok + 31 timeouts
+              ▼
+┌───────────────────────────┐
+│ drop_timeouts_filter      │ <span class="bad">← ★ hides 31 fails</span>
+└───────────────────────────┘</pre>
+          <ul class="bullets">
+            <li><b>Silent denominator leak creates a fake <code>+12.8%</code> jump:</b> Filtering <code>status == "timeout"</code> before averaging scores <code>142/169</code> (<code>84.2%</code>) instead of <code>142/200</code> (<code>71.4%</code>, <code>score_summary.py:48</code>), and breaks <code>regression_gate.py</code>, which expects all 200 task IDs.</li>
+            <li><b>900 lines of cache state target only <code>3.5%</code> of traffic:</b> Only <code>7/200</code> sampled queries repeat; the <code>1.84s</code> tail comes from instantiating a fresh <code>httpx.AsyncClient</code> inside each retry loop (<code>3 × ~490ms</code> cold handshake + timeout, <code>runner.py:112</code>).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sec">
+        <h2>3. What is the cleanest path forward?</h2>
+        <p>Keep the retrieval pipeline and 200-query harness untouched, and make <b>one focused change</b>: hoist a shared <code>httpx.AsyncClient</code> pool to worker startup (<code>keepalive_connections=32</code>, one hedged retry at <code>350ms</code>) while scoring timeouts as <code>0</code> across all <code>200/200</code> tasks. Unlike the 900-line cache, this adds zero eviction or staleness state and speeds up the <code>96.5%</code> uncached path; unlike simply raising the timeout, it cuts P99 instead of stretching tail waits past <code>3s</code>.</p>
+      </div>
+      <div class="sec">
+        <h2>4. What to decide now, and what carries over</h2>
+        <ul class="bullets">
+          <li><b>Approve next (~15 min, zero extra compute):</b> Let <code>worker-2</code> finish its last 24 queries so the clean <code>200/200</code> baseline lands; revert <code>query_cache</code> + <code>drop_timeouts_filter</code>, then replay the 31 timed-out queries through the ~25-line shared client pool (<code>P99 &lt; 600ms</code> with all 200 IDs intact → merge; still <code>&gt; 900ms</code> → profile upstream RPC shard queueing).</li>
+          <li><b>Worth recording in project docs:</b> Production traffic has <code>&lt;4%</code> exact-query overlap (ruling out query-string caching), and all future evals must keep <code>200/200</code> timeouts-as-zero fixed.</li>
+        </ul>
+      </div>
+    `
+  },
+  zh: {
+    winTitle: "agent session — clear-eyed-review（快速复查 · 严格只读 · 约 2 分钟）",
+    winBadge: "PR 改动 + 原始日志 · 0 文件修改",
+    cmd: "/clear-eyed-review",
+    arg: "合并这套 900 行自定义缓存与重试改造、重跑全量评测前，先帮我把把关",
+    trace: "只读核验 · feat/rag-cache@a4c91e2 · 已查 200 条原始请求日志、runner.py → score_summary.py 调用链及 httpx 连接池文档",
+    sections: `
+      <div class="sec">
+        <h2>1. 一句话怎么判？现在推进到哪了？</h2>
+        <p><b>先别合并这 900 行自定义缓存，正在跑的全量基线评测（已完成 <code>88%</code>）也别停。</b>原始请求日志显示慢请求卡在每次重试都重新握手建连，而不是重复查询；同时 PR 新增的超时过滤把 31 条超时题直接剔出了分母，使准确率从真实的 <code>71.4%</code> 虚抬到了 <code>84.2%</code>。</p>
+<pre class="snap"><span class="hdr">现状快照 · feat/rag-cache@a4c91e2 · 已核 PR 改动与 200 条原始请求日志</span>
+<span class="sep">──────────────────────────────────────────────────────────────────────────────</span>
+<span class="k">拿到了什么</span> | 检索主链路已跑通，200 题基准评测脚手架结果稳定可复现
+<span class="k">现在请拍板</span> | 退回自定义缓存与超时过滤；改用复用连接池，并锁死 200 题全分母计分
+<span class="k">新确认认识</span> | 真实重复请求仅占 3.5%（7/200）；P99 飙高主因是重试循环内反复新建连接
+<span class="k">没做成什么</span> | P99 延迟仍为 1.84s（目标 &lt;600ms）；全量真实准确率为 71.4%（142/200）
+<span class="k">正在跑什么</span> | <span class="run">worker-2 上的 200 题基线评测（已跑 176/200，剩约 6 分钟）—— 让它跑完</span></pre>
+      </div>
+      <div class="sec">
+        <h2>2. 按现在这样合进去，哪里会出问题？</h2>
+        <div class="mech-grid">
+<pre class="diag">      200 benchmark queries
+              │
+              ▼
+┌───────────────────────────┐
+│ query_cache (900 LoC)     │ <span class="new">← ★ 仅命中 7/200（3.5%）</span>
+└─────────────┬─────────────┘
+              │ 193 misses → new client/retry
+              ▼
+┌───────────────────────────┐
+│ search_rpc (3x ~490ms)    │ <span class="old">← ○ 真瓶颈：串行重连</span>
+└─────────────┬─────────────┘
+              │ 169 ok + 31 timeouts
+              ▼
+┌───────────────────────────┐
+│ drop_timeouts_filter      │ <span class="bad">← ★ 剔除 31 败例虚报高分</span>
+└───────────────────────────┘</pre>
+          <ul class="bullets">
+            <li><b>暗改评测分母制造了 <code>+12.8%</code> 的假涨分：</b>汇总前滤掉 <code>status == "timeout"</code> 把得分算成 <code>142/169</code>（<code>84.2%</code>）而非全量 <code>142/200</code>（<code>71.4%</code>，<code>score_summary.py:48</code>），还会直接撞挂下游要求 200 个完整 ID 的 <code>regression_gate.py</code>。</li>
+            <li><b>900 行缓存只覆盖 <code>3.5%</code> 流量，没打中真瓶颈：</b>200 条采样里仅 <code>7</code> 条重复；<code>1.84s</code> 长尾来自重试循环内每次新建 <code>httpx.AsyncClient</code>（<code>3 × ~490ms</code> 冷握手与超时，<code>runner.py:112</code>）。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sec">
+        <h2>3. 下一步怎么走最干净？</h2>
+        <p>保留现有检索链路与 200 题评测脚手架不动，只做<b>一处聚焦改动</b>：把 <code>httpx.AsyncClient</code> 提到进程启动时共享连接池（<code>keepalive_connections=32</code>，<code>350ms</code> 单次并发备份请求），同时固定超时按 <code>0</code> 分计入全部 <code>200/200</code> 题。相比 900 行自定义缓存，它零过期状态负担且直接加速 <code>96.5%</code> 未命中请求；相比单纯调大超时阈值，它压低长尾而不是把慢请求拖过 <code>3s</code>。</p>
+      </div>
+      <div class="sec">
+        <h2>4. 现在拍板哪件事？有哪些结论值得记入项目文档？</h2>
+        <ul class="bullets">
+          <li><b>建议拍板（约 15 分钟，零额外算力）：</b>让 <code>worker-2</code> 跑完剩余 24 题拿到干净的 <code>200/200</code> 基线；撤掉 <code>query_cache</code> 与超时过滤，先拿约 25 行连接池改动回放那 31 条超时题（<code>P99 &lt; 600ms</code> 且 200 题 ID 齐全即合入；若仍 <code>&gt; 900ms</code> 再查上游检索分片排队）。</li>
+          <li><b>值得沉淀到项目文档：</b>线上真实精确重复查询 <code>&lt;4%</code>（排除整句缓存路线）；后续所有评测锁死 <code>200/200</code> 超时记零的不变量。</li>
+        </ul>
+      </div>
+    `
+  }
+};
+
+const lang = location.hash === "#en" ? "en" : "zh";
+const D = DATA[lang];
+document.body.classList.add(lang);
+document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+document.getElementById("win-title").textContent = D.winTitle;
+document.getElementById("win-badge").textContent = D.winBadge;
+document.getElementById("root").innerHTML = `
+  <div class="prompt-box"><span class="chev">❯</span><span><span class="cmd">${D.cmd}</span> ${D.arg}</span></div>
+  <div class="trace"><span class="ok">●</span><span>${D.trace}</span></div>
+  ${D.sections}
+`;
+</script>
+</body>
+</html>

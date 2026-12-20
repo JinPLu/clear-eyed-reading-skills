@@ -1,10 +1,10 @@
 ---
 name: "clear-eyed-deep-review"
-description: "Deep read-only verification and mainline course-correction across multi-thread project discussions, git history, raw failures, codebase coupling, and primary external papers or repos — distilled into a ~1,500–2,800 character plain-language briefing with an ASCII snapshot card, single-lever forward path checked against simple rivals, safe in-flight handling, and durable rationale for the next round. Available only when explicitly invoked. Do not use for quick single-diff checks, standalone paper summaries, or editing code."
+description: "Deep read-only review and course-correction across multi-thread project discussions, git history, raw failure logs, codebase coupling, and external papers or repos — distilled into a ~1,500–2,800 character plain-language briefing with a one-screen status snapshot, one focused path forward on working foundations, safe running-job handling, and takeaways worth saving to project docs. Available only when explicitly invoked. Do not use for quick single-diff checks, standalone paper summaries, or editing code."
 argument_hint: "<workspace, @conversation threads, or pre-launch architecture>"
 display_name: "Clear-Eyed Deep Review"
 short_description: "Deep read-only review of threads, code, and next direction"
-default_prompt: "Use $clear-eyed-deep-review to verify project threads, raw failures, code coupling, and primary external priors, then re-anchor the mainline and distill a clear plain-language briefing and next-round options for me."
+default_prompt: "Use $clear-eyed-deep-review to audit our recent project threads, raw failures, code coupling, and external references in read-only mode, then re-anchor the true goal and distill a clear plain-language briefing and next-step options."
 ---
 
 # Deep Review

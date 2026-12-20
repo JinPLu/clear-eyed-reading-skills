@@ -1,6 +1,6 @@
 ---
 name: clear-eyed-review
-description: Fast, plain-language, read-only check of a technical plan, PR/diff, single project thread, or follow-up ('what about now?') — anchored on the pending decision and mainline value, opening with an ASCII snapshot card, isolating 1–3 decision-changing contradictions, and proposing a single-lever next step checked against simple baselines and repo coupling. Available only when explicitly invoked. Do not use for multi-thread sweeps, standalone paper summaries, or editing code.
+description: Fast, plain-language, read-only check of a technical plan, PR/diff, single project thread, or follow-up ('what about now?') — opening with a one-screen status snapshot, isolating the 1–3 real blockers in raw logs or code that change your next decision, and proposing one focused move forward on existing foundations. Available only when explicitly invoked. Do not use for multi-thread sweeps, standalone paper summaries, or editing code.
 disable-model-invocation: true
 argument-hint: "<plan, PR/diff, @conversation, or follow-up>"
 ---
