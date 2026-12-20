@@ -1,0 +1,6 @@
+interface:
+  display_name: "Clear-Eyed Review"
+  short_description: "Fast read-only review to unblock the next project decision"
+  default_prompt: "Use $clear-eyed-review to run a fast, plain-language, read-only check on this plan, diff, or thread — opening with a status snapshot, isolating decision-changing bottlenecks, and proposing a clean next step before any handoff."
+policy:
+  allow_implicit_invocation: false

@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""Copy the self-contained skills into any agent-harness skills directory."""
+"""Install the self-contained Clear-Eyed Reading & Review skills into agent-harness skills directories."""
 
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import shutil
 import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL_NAMES = ("clear-eyed-reading", "clear-eyed-deep-reading")
+SKILL_NAMES = (
+    "clear-eyed-reading",
+    "clear-eyed-deep-reading",
+    "clear-eyed-review",
+    "clear-eyed-deep-review",
+)
 LEGACY_NAMES = (
     "clear-eyed-paper-reading",
     "clear-eyed-paper-deep-reading",
+    "clear-eyed-audit",
 )
 
 # Convenience discovery only. The skills do not depend on these harnesses.
@@ -32,9 +39,12 @@ DISCOVERY_DIRS = (
 )
 
 
-def skill_sources() -> dict[str, Path]:
+def skill_sources(selected: list[str]) -> dict[str, Path]:
+    names = tuple(selected) if selected else SKILL_NAMES
     sources: dict[str, Path] = {}
-    for name in SKILL_NAMES:
+    for name in names:
+        if name not in SKILL_NAMES:
+            raise SystemExit(f"unknown skill {name!r}; choose from {', '.join(SKILL_NAMES)}")
         path = ROOT / "skills" / name
         if not (path / "SKILL.md").is_file():
             raise SystemExit(f"missing installable skill: {path}")
@@ -50,44 +60,59 @@ def resolve_destinations(explicit: list[Path], discover: bool) -> list[Path]:
     dests: list[Path] = []
     seen: set[Path] = set()
     for path in explicit:
-        resolved = path.expanduser().resolve()
-        if resolved not in seen:
-            dests.append(resolved)
-            seen.add(resolved)
+        expanded = path.expanduser()
+        key = expanded.resolve() if expanded.exists() else expanded
+        if key not in seen:
+            dests.append(expanded)
+            seen.add(key)
     if discover:
         for path in discovered_destinations():
-            resolved = path.resolve()
-            if resolved not in seen:
-                dests.append(resolved)
-                seen.add(resolved)
+            key = path.resolve()
+            if key not in seen:
+                dests.append(path)
+                seen.add(key)
     return dests
 
 
-def install_into(dest: Path, sources: dict[str, Path], dry_run: bool) -> None:
+def remove_existing(path: Path) -> None:
+    if path.is_symlink() or path.is_file():
+        path.unlink()
+    elif path.is_dir():
+        shutil.rmtree(path)
+
+
+def install_into(dest: Path, sources: dict[str, Path], link: bool, dry_run: bool) -> None:
     if not dry_run:
         dest.mkdir(parents=True, exist_ok=True)
     for legacy in LEGACY_NAMES:
         legacy_path = dest / legacy
-        if legacy_path.exists():
+        if legacy_path.is_symlink() or legacy_path.exists():
             print(f"remove {legacy_path}")
             if not dry_run:
-                shutil.rmtree(legacy_path)
+                remove_existing(legacy_path)
     for name, source in sources.items():
         target = dest / name
-        print(f"{source.relative_to(ROOT)} -> {target}")
+        mode_verb = "link" if link else "copy"
+        print(f"{mode_verb} {source.relative_to(ROOT)} -> {target}")
         if dry_run:
             continue
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(source, target)
+        if target.is_symlink() or target.exists():
+            if target.resolve() == source.resolve() and (not link or target.is_symlink()):
+                if link:
+                    continue
+            remove_existing(target)
+        if link:
+            os.symlink(source, target)
+        else:
+            shutil.copytree(source, target)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Install clear-eyed reading skills into agent-harness skills "
-            "directories. The skills themselves are harness-agnostic; this "
-            "script only copies folders."
+            "Install Clear-Eyed Reading & Review skills into agent-harness skills "
+            "directories. The skills themselves are harness-agnostic; this script "
+            "copies (or symlinks with --link) skill folders."
         )
     )
     parser.add_argument(
@@ -96,6 +121,17 @@ def main() -> int:
         type=Path,
         default=[],
         help="skills directory for any harness; repeatable. Created if missing.",
+    )
+    parser.add_argument(
+        "--skill",
+        action="append",
+        default=[],
+        help="install only specific skill(s); repeatable (defaults to all 4 skills)",
+    )
+    parser.add_argument(
+        "--link",
+        action="store_true",
+        help="create symlinks to this repository instead of copying folders",
     )
     parser.add_argument(
         "--all",
@@ -110,7 +146,7 @@ def main() -> int:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="print copy actions without writing",
+        help="print install actions without writing",
     )
     args = parser.parse_args()
 
@@ -133,9 +169,9 @@ def main() -> int:
         )
         return 1
 
-    sources = skill_sources()
+    sources = skill_sources(args.skill)
     for dest in dests:
-        install_into(dest, sources, dry_run=args.dry_run)
+        install_into(dest, sources, link=args.link, dry_run=args.dry_run)
     return 0
 
 

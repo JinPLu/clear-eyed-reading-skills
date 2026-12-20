@@ -1,32 +1,22 @@
 # Contributing
 
-欢迎提交问题、真实输出样例和改进建议。
+欢迎提交问题、脱敏后的真实输出样例和改进建议。
 
 ## 修改原则
 
-1. 快速导读与完整精读保留独立入口和粒度配置，共享“易懂 + 祛魅”核心；不要把它们重新写成两套判断逻辑，也不要合并入口。
-2. 新规则应解决观察到的失败，不为假想情况堆检查项。
-3. `skill-src/` 是唯一指令源码；不要直接编辑生成的 `SKILL.md`。运行同步脚本后，每个生成 Skill 仍须简洁、自包含，目录内不增加 README 或变更日志。
-4. 两个入口都只允许用户显式调用；修改入口描述时保持 quick/deep 的粒度边界清楚。
-5. 涉及创新性、意义或评分的改动，应保留独立领域检索要求。
-6. 核心 `SKILL.md` 使用英文指令，但不得预设输出语言或绑定特定 harness、模型、MCP、CLI 与平台 API。安装方式必须同样平台无关：默认是把 `skills/<name>` 复制进任意 harness 的 Skills 目录；`scripts/install_skills.py` 只是复制工具，不是运行依赖，也不得把 Codex 或其他单一平台写成默认宿主。
-7. 行为、入口或架构改变时，同步更新中英文 README；两份文档应保持相同事实、术语和承诺，不保留已经失效的流程图或示例。
-8. 修改 Skill 名称或入口元数据时，同步检查 Issue 模板、回归用例和用户文档。
+1. **同核分入口（`2 × 2`）**：对外阅读（`clear-eyed-reading` / `clear-eyed-deep-reading`）与对内复查（`clear-eyed-review` / `clear-eyed-deep-review`）共享 `skill-src/shared/` 中的祛魅内核（去包装讲机制、终端框线图、单实例公式纪律、不可信输入安全），但必须保持独立显式入口与清晰预算边界——不要把读外部文章与审自有代码仓揉成同一个 `SKILL.md`，也不要合并快筛与深挖两档。
+2. **只为真实失败加规则**：新规则必须对应真实观察到的失真、漏检或越界模式，不为假想边缘情况堆砌空泛检查表，且严禁把单一项目的私有术语或机器路径写进通用指令。
+3. **唯一源码与自包含分发**：`skill-src/` 是唯一指令与脚本源码；禁止直接手改 `skills/` 下的生成物。同步后每个 `skills/<name>/` 目录必须完全自包含、不增加目录内 `README` 或变更日志。
+4. **跨领域与跨平台中立**：核心 `SKILL.md` 使用精炼英文指令，不预设输出语言，不绑定特定宿主、模型、MCP 或平台 API；复查规则需同时自然适配科研/模型训练与通用软件/系统工程。内置 `inspect_project.py` 仅作为可选的本地零依赖只读加速工具，缺失本地会话库时 Skill 必须能直接基于 Git 或用户给定材料无缝工作。
+5. **严格显式触发、只读边界与单核推进**：四个入口均保持用户显式调用触发（防止日常开发线程误触发只读锁死）；两个 Review 入口默认严格只读、控制总字数与表格上限、默认不误杀无害在途任务、不在首轮未经请求时自动塞入 `STOP / FIX` 执行交接块，且复查建议的后续方案必须做减法收束到单一核心发力点（非核心部分直接复用成熟底座），并在同标准下自检最强朴素对手、外部一手前提与本仓上下游耦合。
+6. **文档与回归集同步**：行为、入口或架构变更时，同步更新 `README.md`、`README_ZH.md`、Issue 模板与 `evals/cases.yaml`。
 
 ## 提交前检查
 
-- 生成的 `SKILL.md` YAML frontmatter 只包含 `name`、`description`、`disable-model-invocation: true` 和 `argument-hint`（均由 `scripts/sync_skills.py` 生成，禁止手改）。
-- 文件夹名与 `name` 一致。
-- `agents/openai.yaml` 的默认提示明确包含 `$skill-name`。
-- `agents/openai.yaml` 保持 `allow_implicit_invocation: false`，且不成为核心 Skill 的运行依赖。
-- 运行 `python3 scripts/sync_skills.py --check`，确认生成文件无漂移、frontmatter 合法且 `evals/cases.yaml` 结构校验通过。
-- 安装说明保持 harness 无关：可复制到任意 Skills 目录；`scripts/install_skills.py` 不得把单一平台写成默认宿主。
-- 修改 `skill-src/` 后先运行不带 `--check` 的同步脚本生成结果，再审阅两个 `SKILL.md` 和两个 `agents/openai.yaml`；`--check` 只检测漂移。
-- 快速导读不会自动展开逐节精读。
-- 精读围绕目标论文本身做深（完整走通模块链路、关键公式、决定性原图与核心附录），不机械逐段复述，也不异化为全网综述或代码库普查。
-- 核心新意判断以目标论文自身拆解加最关键的 1–2 篇最近邻原文核对为准，不把引用量、下载量或摘要当作创新裁决。
-- README 对 quick/deep 的描述与当前共享核心、粒度配置和显式调用策略一致。
-- 输出攻击主张和证据，不攻击作者。
-- 至少运行 `evals/cases.yaml` 中与改动相关的用例。
+- 修改 `skill-src/` 后先运行 `python3 scripts/sync_skills.py` 重新生成四个 Skill，审阅 `git diff -- skills/`。
+- 运行 `python3 scripts/sync_skills.py --check` 与 `git diff --check`，确保生成物零漂移、共享模块双端覆盖、frontmatter 与 `openai.yaml` 合法、无私有词条残留、`evals/cases.yaml` 校验通过且 `tests/test_inspect_project.py` 单测全绿。
+- 确认四个 `SKILL.md` 均含 `disable-model-invocation: true`，四个 `agents/openai.yaml` 均为 `allow_implicit_invocation: false` 且 `default_prompt` 显式包含对应 `$skill-name`。
+- 输出对事不对人（审视主张、假设、设计与证据，不攻击作者或协作者）。
+- 至少验证 `evals/cases.yaml` 中与改动相关的正负向用例。
 
-提交 Issue 时，最好附上文章类型、原始请求、实际输出和你认为最需要改进的一处。请勿上传未公开论文或受限评审材料。
+提交 Issue 时，请附上脱敏后的原始请求、实际输出与期望改进点；切勿上传未公开论文、私有会话原文、密钥或受限评审材料。

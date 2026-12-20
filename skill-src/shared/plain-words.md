@@ -1,0 +1,4 @@
+- Say what a module or mechanism actually does before using internal or branded names for it: "a small network that scores each image patch (the authors call it X)" or "a retry wrapper that drops timed-out rollouts (called `fast_gate` in the repo)".
+- Define each unavoidable technical term in a short clause at first use. Prefer short sentences with a concrete subject and verb. Avoid chains of hedges and repeated "not X but Y" contrasts.
+- Where it matters whether a statement is directly checked, claimed, or inferred, mark it briefly in place, such as "(inferred)" or "(checked in official config)"; do not tag every sentence.
+- Do not narrate your search or inspection steps.

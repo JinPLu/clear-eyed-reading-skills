@@ -1,0 +1,6 @@
+interface:
+  display_name: "Clear-Eyed Deep Review"
+  short_description: "Deep read-only review of threads, code, and next direction"
+  default_prompt: "Use $clear-eyed-deep-review to verify project threads, raw failures, code coupling, and primary external priors, then re-anchor the mainline and distill a clear plain-language briefing and next-round options for me."
+policy:
+  allow_implicit_invocation: false
