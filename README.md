@@ -75,10 +75,12 @@ Both reading skills share the same six-question path at two levels of depth:
 
 ## Which Skill Should I Run? (`2 × 2`)
 
-| Direction | ⚡ Fast Screen (`~2–4 min`) | 🔬 Deep Dive (Full Verification) |
+Reading splits by **depth on one paper** (fast screen vs. full mastery); Review splits by **scope and blast radius** (a single change right in front of you vs. a multi-thread project-wide audit):
+
+| Direction | ⚡ Fast & Focused (`~2–4 min`, single agent) | 🔬 Full Depth / Project-Wide |
 | --- | --- | --- |
-| **📖 Outward: External Work**<br>*(papers, preprints, blogs — for humans learning fast & agents doing literature research)* | **`clear-eyed-reading`**<br>Decide if a paper is worth an hour: 6 plain questions, 1 terminal box diagram, 1 hand-runnable example, closest prior-work check, and a concise value verdict (~600–1,000 words). | **`clear-eyed-deep-reading`**<br>Master a paper well enough to retell, reproduce, or challenge it: every module traced on one shared example (inference before training), key equations with numbers, 1–3 figure guides, ablation audit, and 5-dimension evaluation. |
-| **🧭 Inward: Own Project**<br>*(plans, PR diffs, long AI coding or research sessions — strictly read-only)* | **`clear-eyed-review`**<br>Sanity-check a plan, PR, single thread, or `"what about now?"` follow-up before committing code or compute: one-screen status snapshot, 1–3 real blockers from raw logs/code, and one focused move forward (~500–950 words). | **`clear-eyed-deep-review`**<br>Step back across multi-thread agent sessions, git history, raw failure cases, codebase coupling, and external papers/repos to re-anchor your true goal — distilled into a ~1,000–1,900 word briefing with owner calls and doc takeaways. |
+| **📖 Outward: External Work**<br>*(papers, preprints, blogs — for humans learning fast & agents doing literature research)* | **`clear-eyed-reading` · Quick Screen**<br>Decide if a paper is worth an hour: 6 plain questions, 1 terminal box diagram, 1 hand-runnable example, closest prior-work check, and a concise value verdict (~600–1,000 words). | **`clear-eyed-deep-reading` · Full Rebuild**<br>Master a paper well enough to retell, reproduce, or challenge it: every module traced on one shared example (inference before training), key equations with numbers, 1–3 figure guides, ablation audit, and 5-dimension evaluation. |
+| **🧭 Inward: Own Project**<br>*(strictly read-only — `0` files modified, never kills healthy jobs)* | **`clear-eyed-review` · Single-Change Check**<br>Check **one concrete artifact** right in front of you — a PR diff before merge, a single design/experiment plan, or a `"what about now?"` follow-up verifying prior blockers: status snapshot, 1–3 real blockers, and one focused move forward (~500–950 words). | **`clear-eyed-deep-review` · Project-Wide Audit**<br>Step back across **multi-thread AI sessions, multi-day logs, cross-file config/code coupling, and major route or budget calls** — runs bounded parallel verification behind the scenes before distilling one ~1,000–1,900 word owner briefing and doc takeaways. |
 
 ## Built to Stay Out of Your Way
 

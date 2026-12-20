@@ -1,6 +1,6 @@
 interface:
   display_name: "Clear-Eyed Deep Review"
-  short_description: "Deep read-only review of threads, code, and next direction"
+  short_description: "Project-wide read-only audit of threads, code, and route"
   default_prompt: "Use $clear-eyed-deep-review to audit our recent project threads, raw failures, code coupling, and external references in read-only mode, then re-anchor the true goal and distill a clear plain-language briefing and next-step options."
 policy:
   allow_implicit_invocation: false
