@@ -6,7 +6,7 @@ A short, user-facing history of how **Clear-Eyed Skills** evolved from a paper-r
 
 ---
 
-## Unreleased — 2026-12-22
+## [v4.1.0](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.1.0) — 2026-12-22
 *Instructions rewritten from real usage and Anthropic's published guidance: shorter, plainer, and stronger on the next step.*
 
 - **Read-only now means read-only:** a review that was also told "fix it and commit" used to edit the code. It now delivers the findings and waits; in Claude Code the edit tools are blocked for that turn.
