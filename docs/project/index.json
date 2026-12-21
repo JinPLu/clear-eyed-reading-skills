@@ -20,12 +20,12 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-08-11-deep-reading-anti-mystification.md",
+          "path": "docs/project/discussions/2026-08-11-deep-reading-anti-mystification.md",
           "status": "final"
         },
         {
           "type": "review",
-          "path": "docs/teamwork/reviews/2026-08-11-deep-reading-candidate-review.md",
+          "path": "docs/project/reviews/2026-08-11-deep-reading-candidate-review.md",
           "status": "final"
         }
       ]
@@ -46,7 +46,7 @@
       "documents": [
         {
           "type": "plan",
-          "path": "docs/teamwork/plans/2026-08-11-quick-reading-anti-mystification.md",
+          "path": "docs/project/plans/2026-08-11-quick-reading-anti-mystification.md",
           "status": "final"
         }
       ]
@@ -66,12 +66,12 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-08-11-reading-core-output-separation.md",
+          "path": "docs/project/discussions/2026-08-11-reading-core-output-separation.md",
           "status": "final"
         },
         {
           "type": "review",
-          "path": "docs/teamwork/reviews/2026-08-12-shared-core-output-validation.md",
+          "path": "docs/project/reviews/2026-08-12-shared-core-output-validation.md",
           "status": "final"
         }
       ]
@@ -92,7 +92,7 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-08-11-multiagent-literature-research.md",
+          "path": "docs/project/discussions/2026-08-11-multiagent-literature-research.md",
           "status": "final"
         }
       ]
@@ -115,12 +115,12 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-08-12-universal-demystification-core.md",
+          "path": "docs/project/discussions/2026-08-12-universal-demystification-core.md",
           "status": "final"
         },
         {
           "type": "review",
-          "path": "docs/teamwork/reviews/2026-08-12-universal-demystification-strict-review.md",
+          "path": "docs/project/reviews/2026-08-12-universal-demystification-strict-review.md",
           "status": "final"
         }
       ]
@@ -150,7 +150,7 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-08-12-xiaohongshu-clear-eyed-promo.md",
+          "path": "docs/project/discussions/2026-08-12-xiaohongshu-clear-eyed-promo.md",
           "status": "active"
         }
       ]
@@ -172,7 +172,7 @@
       "documents": [
         {
           "type": "debug",
-          "path": "docs/teamwork/debug/2026-08-12-demystification-semantic-drift.md",
+          "path": "docs/project/debug/2026-08-12-demystification-semantic-drift.md",
           "status": "final"
         }
       ]
@@ -198,7 +198,7 @@
       "documents": [
         {
           "type": "debug",
-          "path": "docs/teamwork/debug/2026-08-12-quick-no-subagent-forward-test-regression.md",
+          "path": "docs/project/debug/2026-08-12-quick-no-subagent-forward-test-regression.md",
           "status": "final"
         }
       ]
@@ -225,7 +225,7 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-08-12-quick-summary-narrative-direction.md",
+          "path": "docs/project/discussions/2026-08-12-quick-summary-narrative-direction.md",
           "status": "final"
         }
       ]
@@ -248,7 +248,7 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-08-12-understanding-first-demystification-output.md",
+          "path": "docs/project/discussions/2026-08-12-understanding-first-demystification-output.md",
           "status": "active"
         }
       ]
@@ -270,12 +270,12 @@
       "documents": [
         {
           "type": "plan",
-          "path": "docs/teamwork/plans/2026-08-12-contribution-map-demystification-implementation.md",
+          "path": "docs/project/plans/2026-08-12-contribution-map-demystification-implementation.md",
           "status": "final"
         },
         {
           "type": "review",
-          "path": "docs/teamwork/reviews/2026-08-12-contribution-map-demystification-strict-review.md",
+          "path": "docs/project/reviews/2026-08-12-contribution-map-demystification-strict-review.md",
           "status": "final"
         }
       ]
@@ -296,7 +296,7 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-09-28-readable-output-rewrite.md",
+          "path": "docs/project/discussions/2026-09-28-readable-output-rewrite.md",
           "status": "final"
         }
       ]
@@ -318,7 +318,7 @@
       "documents": [
         {
           "type": "discussion",
-          "path": "docs/teamwork/discussions/2026-11-20-budget-separation-and-v3-redesign.md",
+          "path": "docs/project/discussions/2026-11-20-budget-separation-and-v3-redesign.md",
           "status": "final"
         }
       ]
