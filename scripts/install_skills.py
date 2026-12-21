@@ -97,7 +97,9 @@ def install_into(dest: Path, sources: dict[str, Path], link: bool, dry_run: bool
         if dry_run:
             continue
         if target.is_symlink() or target.exists():
-            if target.resolve() == source.resolve() and (not link or target.is_symlink()):
+            if target.resolve() == source.resolve():
+                if not target.is_symlink():
+                    raise SystemExit(f"refusing to install {name} over its own source: {target}")
                 if link:
                     continue
             remove_existing(target)

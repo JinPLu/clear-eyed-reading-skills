@@ -1836,6 +1836,18 @@ def run_git(repo: Path, *git_args: str) -> tuple[int, str]:
     return p.returncode, p.stdout.strip()
 
 
+def find_docs_root(repo: Path) -> Path | None:
+    """Pick the project's own notes folder; it was docs/teamwork before it became docs/project."""
+    docs = repo / "docs"
+    new, old = docs / "project", docs / "teamwork"
+    # Other repositories may use docs/project for something else, so require a sign that it is the notes folder.
+    if (new / "MAINLINE.md").is_file() or (old.is_symlink() and new.is_dir() and old.resolve() == new.resolve()):
+        return new
+    if old.is_dir():
+        return old
+    return docs if docs.is_dir() else None
+
+
 def collect_doc_files(repo: Path) -> tuple[list[Path], str | None]:
     seen: set[Path] = set()
     files: list[Path] = []
@@ -1844,7 +1856,7 @@ def collect_doc_files(repo: Path) -> tuple[list[Path], str | None]:
             if fp.is_file() and fp.resolve() not in seen:
                 seen.add(fp.resolve())
                 files.append(fp)
-    docs_root = repo / "docs" / "teamwork" if (repo / "docs" / "teamwork").is_dir() else (repo / "docs" if (repo / "docs").is_dir() else None)
+    docs_root = find_docs_root(repo)
     if docs_root:
         for fp in sorted(docs_root.rglob("*.md")):
             if fp.is_file() and fp.resolve() not in seen:
@@ -1876,9 +1888,12 @@ def cmd_workspace(args: argparse.Namespace) -> int:
                     stale_hits.append({"file": rel, "line": lno, "terms": hit, "snippet": ln.strip()[:150]})
 
     pending_logs = []
-    for log_rel in ("experiment-logs", "logs", "docs/teamwork/experiments", "docs/experiments"):
+    seen_log_dirs: set[Path] = set()
+    for log_rel in ("experiment-logs", "logs", "docs/project/experiments", "docs/teamwork/experiments", "docs/experiments"):
         log_dir = repo / log_rel
-        if log_dir.is_dir():
+        # After the rename docs/teamwork is a link to docs/project: read each real folder once.
+        if log_dir.is_dir() and log_dir.resolve() not in seen_log_dirs:
+            seen_log_dirs.add(log_dir.resolve())
             for fp in sorted(log_dir.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:60]:
                 head_txt = fp.read_text(encoding="utf-8", errors="replace")[:8000]
                 if LOG_ACTIVE_STATUS_RE.search(head_txt):
@@ -1918,7 +1933,10 @@ def main() -> int:
     p_idx = sub.add_parser("index", help="Index project & cross-workspace sessions across local harnesses")
     p_idx.add_argument("--harness", default="auto", help="auto/all, or comma-separated: antigravity,claude,codex")
     p_idx.add_argument("--project-id", default=os.environ.get("ANTIGRAVITY_PROJECT_ID", ""))
-    p_idx.add_argument("--workspace", default="", help="Workspace name fragment, or a directory path whose name is used (default: cwd name)")
+    p_idx.add_argument(
+        "--repo", "--workspace", "--cwd", dest="workspace", default="",
+        help="Project directory, or a workspace name fragment (default: current directory)",
+    )  # fmt: skip
     p_idx.add_argument("--query", default="", help="Comma-separated keywords for cross-workspace discovery")
     p_idx.add_argument("--no-cross-workspace", action="store_true", help="Disable cross-workspace discovery")
     p_idx.add_argument("--since", default="")
@@ -1929,6 +1947,10 @@ def main() -> int:
     p_dig = sub.add_parser("digest", help="Extract step-anchored session digests + child-subagent forensics")
     p_dig.add_argument("--harness", default="auto", help="auto/all, or comma-separated: antigravity,claude,codex")
     p_dig.add_argument("--threads", required=True, help="Comma-separated thread IDs, unique ID prefixes (as printed by index), or exact titles")
+    p_dig.add_argument(
+        "--repo", "--workspace", "--cwd", dest="workspace", default="",
+        help="Accepted so all three subcommands take the same flag; thread IDs already identify the project",
+    )  # fmt: skip
     p_dig.add_argument("--out-dir", type=Path, required=True)
     p_dig.add_argument("--min-step", type=int, default=None)
     p_dig.add_argument("--max-step", type=int, default=None)
@@ -1939,7 +1961,10 @@ def main() -> int:
     p_dig.add_argument("--max-reply-chars", type=int, default=5000)
 
     p_ws = sub.add_parser("workspace", help="Read-only git, root+docs stale terms, unclosed logs, and cross-harness check")
-    p_ws.add_argument("--repo", type=Path, default=Path.cwd())
+    p_ws.add_argument(
+        "--repo", "--workspace", "--cwd", dest="repo", type=Path, default=Path.cwd(),
+        help="Project directory (default: current directory)",
+    )  # fmt: skip
     p_ws.add_argument("--commits", type=int, default=25)
     p_ws.add_argument("--stale-terms", default="")
     p_ws.add_argument("--out", type=Path, default=None)

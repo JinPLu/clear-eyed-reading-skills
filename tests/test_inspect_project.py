@@ -513,6 +513,33 @@ class InspectProjectUnitTests(unittest.TestCase):
             self.assertIn("TRANSCRIPT NOT READ", (dig_dir / f"01_{zst_sibling[:8]}.txt").read_text(encoding="utf-8"))
             self.assertIn("Plain rollout reply.", (dig_dir / f"02_{plain[:8]}.txt").read_text(encoding="utf-8"))
 
+    def test_workspace_reads_renamed_notes_folder_once(self) -> None:
+        def snapshot(repo: Path) -> dict:
+            out = repo.parent / f"{repo.name}.json"
+            subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), "workspace", "--repo", str(repo), "--out", str(out)],
+                env={**os.environ, "HOME": str(repo.parent)},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            return json.loads(out.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for layout, folder in (("old", "teamwork"), ("linked", "project"), ("unrelated", "project")):
+                repo = Path(tmp).resolve() / layout
+                logs = repo / "docs" / folder / "experiments"
+                logs.mkdir(parents=True)
+                (logs / "run-1.md").write_text("# Run 1\n\nStatus: RUNNING\n", encoding="utf-8")
+                (repo / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+                if layout == "linked":
+                    (repo / "docs" / "teamwork").symlink_to("project")
+                result = snapshot(repo)
+                self.assertEqual(result["pending_experiment_logs"], [f"docs/{folder}/experiments/run-1.md"], layout)
+                # Without a link or MAINLINE.md, docs/project may be anything, so the whole docs folder is read.
+                expected = ("docs", 2) if layout == "unrelated" else (f"docs/{folder}", 1)
+                self.assertEqual((result["docs"]["root"], result["docs"]["count"]), expected, layout)
+
 
 if __name__ == "__main__":
     unittest.main()
