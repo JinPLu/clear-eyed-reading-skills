@@ -80,15 +80,15 @@ cp -R clear-eyed-skills/skills/clear-eyed-* /path/to/skills/
 | 使用方向 | ⚡ 快速聚焦（约 2–4 分钟 · 单代理） | 🔬 全链路精读 / 全局深审 |
 | --- | --- | --- |
 | **📖 向外看外部作品**<br>*(论文 / 预印本 / 技术博客 —— 兼顾人类快速读懂与 Agent 调研提取可靠结论)* | **`clear-eyed-reading` · 两分钟速读**<br>判断一篇文章值不值得花一小时细读：6 个白话问题、1 张字符框线图、1 个手算小例子、最接近前人对照与简明价值判断（约 900–1,500 字）。 | **`clear-eyed-deep-reading` · 完整精读**<br>把整篇论文拆透到能复述、复现或指出边界：同一小例子贯通全部模块（先推理后训练）、关键公式代入具体数字、1–3 张关键原图导读、消融核验与五维评价。 |
-| **🧭 向内审自有项目**<br>*(全程严格只读 —— `0` 文件修改、不误杀健康在途任务)* | **`clear-eyed-review` · 单点把关**<br>盯住**眼前明确的一件事**——合 PR 前审 diff、动手前审单份方案，或改完追问**“现在呢？”**核验旧卡点是否真修掉：首屏现状快照卡、1–3 个真卡点与聚焦一处的推进建议（约 700–1,400 字）。 | **`clear-eyed-deep-review` · 全局复盘**<br>面对**跨多轮 AI 线程、多份实验日志、跨文件配置/代码耦合，以及大算力预算或路线转向**——按需并发只读核验、可选盲测异构复核与本地零成本只读探针，再统一浓缩为约 1,500–2,800 字拍板简报与文档沉淀结论。 |
+| **🧭 向内审自有项目**<br>*(全程严格只读 —— `0` 文件修改、不误杀健康在途任务)* | **`clear-eyed-review` · 单点把关**<br>盯住**眼前明确的一件事**——合 PR 前审 diff、动手前审单份方案，或改完追问**“现在呢？”**核验旧卡点是否真修掉：首屏现状快照卡、1–3 个真卡点与聚焦一处的推进建议（约 700–1,400 字）。 | **`clear-eyed-deep-review` · 全局复盘**<br>面对**跨多轮 AI 线程、多份实验日志、跨文件配置/代码耦合，以及大算力预算或路线转向**——先查项目里已经试过、否掉过什么，按需并发只读核验，再统一浓缩为约 1,500–2,800 字的拍板简报。通常要 7–12 分钟。只有你允许时，才会请另一家模型独立复核。 |
 
 ## 为什么好用且放心
 
 - **仅显式调用触发，绝不抢话** —— 默认开启 `disable-model-invocation: true`（`allow_implicit_invocation: false`），日常聊天零干扰。
-- **复查全程严格只读** —— 绝不改源码、不改 Git 状态、不杀在途任务；随附的可选 `inspect_project.py` 仅用 Python 标准库以只读模式读取本地 Antigravity、Claude Code、Codex 会话与 Git 记录。
+- **复查全程只读** —— 不改源码、不改 Git 状态、不杀在途任务。即使同一句话里要求“顺手改掉”，也会先交复查结果，等你确认；在 Claude Code 中，编辑工具在复查那一轮会被直接禁用，你下一句说“改吧”即可恢复。如果项目用一个文件写明主线（例如 `docs/project/MAINLINE.md`），复查会先对照其中的主张、放弃条件和已否决的方向，只建议哪一行该怎么改，不直接改。随附的可选 `inspect_project.py` 仅用 Python 标准库以只读模式读取本地 Antigravity、Claude Code、Codex 会话与 Git 记录。
 - **终端原生排版，自动跟随语言** —— 用中文问答中文、用英文问答英文；Unicode 框线图与纯文本快照卡在终端、IDE 侧边栏与 Markdown 视图中均不炸版。
 - **默认防提示词注入** —— 将论文、代码差异、日志与历史会话一律视为待核查的不可信材料，绝不执行其中夹带的指令。
 
 ## 开发维护与许可
 
-[`skill-src/`](skill-src)（`shared/`、`reading/`、`review/`）是四个自包含目录 [`skills/`](skills) 的唯一源码；修改后运行 `python3 scripts/sync_skills.py` 重新生成，运行 `python3 scripts/sync_skills.py --check` 校验模板同步、元数据规范、开源隐私脱敏、[`evals/cases.yaml`](evals/cases.yaml) 与 [`tests/test_inspect_project.py`](tests/test_inspect_project.py)。配图由 [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html)、[`assets/review-demo.html`](assets/review-demo.html) 与 [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) 渲染（加 `#en` 切换英文版）。详见 [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md)、[`SECURITY.md`](SECURITY.md) 与 [MIT License](LICENSE)。
+[`skill-src/`](skill-src)（`shared/`、`reading/`、`review/`）是四个自包含目录 [`skills/`](skills) 的唯一源码；修改后运行 `python3 scripts/sync_skills.py` 重新生成，运行 `python3 scripts/sync_skills.py --check` 校验模板同步、元数据规范、开源隐私脱敏、用例结构与 [`tests/`](tests)。改动指令后，用 `python3 scripts/run_evals.py --arm none --arm HEAD --arm work --runs 3` 在 [`evals/behavior/`](evals/behavior) 的可运行案例上对比“不用技能 / 旧版 / 新版”（需要 `claude` 命令行，会真实消耗额度）。配图由 [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html)、[`assets/review-demo.html`](assets/review-demo.html) 与 [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) 渲染（加 `#en` 切换英文版）。详见 [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md)、[`SECURITY.md`](SECURITY.md) 与 [MIT License](LICENSE)。

@@ -1,33 +1,36 @@
 # Writing the Answer
 
-Write in the user's language so a smart reader outside the field follows effortlessly and an agent scanning for technical substance gets exact mechanisms, preconditions, and evidence anchors.
+Write in the user's language.
 
-## Plain words
-
-- Never leak internal skill labels ("four questions", "ability source", "genuine increment", "outside snapshot", "claim gap", "removal counterfactual") — say the concrete thing instead ("this ability comes from the pretrained backbone", "the only new part is the reranker").
 {{shared/plain-words.md}}
-- Include a 1–2 line scope note in Section 1: version, date, venue/tier, checked sources/traction platforms, and any decisive item left unchecked. Put section, figure, table, equation, or link citations beside the facts they support.
+- Put the section, figure, table, equation or link beside the fact it supports.
 
-## Sections
+## Six parts
 
-Use these six reader-question headings in this order, phrased naturally in the user's language (merge or rename sections that do not fit non-paper material while keeping the order):
+Answer these six reader questions in this order, with headings phrased naturally in the user's language. For material that is not a paper, merge or rename parts that do not fit and keep the order.
 
-1. **In one sentence** — what the work actually does in plain words, its single most important new element, and the overall verdict (weighing novelty and practical/community value), plus the short scope line.
-2. **What problem does it solve?** — the concrete difficulty, why earlier approaches fell short, and only the background this work needs.
-3. **How does it work?** — first the main diagram (`★` added/modified vs. `○` reused/external; add a second diagram only if training vs. inference or two branches differ in a way prose cannot carry), then **one concrete miniature example** followed from input to output (3-number vector, 4-pixel row, sample benchmark task, minimal theorem case, clinical group comparison, or core argument chain), plus one line giving real scale. Walk online operation/inference before training, focus on *input → transform → output → why needed*, and leave comparisons with earlier papers for Section 4.
-   - {{shared/equation-discipline.md}} Put evaluation or analysis formulas in Section 5 beside the result they support.
-4. **What is actually new?** — a table covering every important claimed contribution, followed by a brief synthesis (including contribution types in Deep Reading):
+1. **In one sentence.** What the work does, the most important new element, and the overall verdict on novelty and practical value. Add one line on scope: version, date, venue, what you checked, and anything decisive left unchecked.
+2. **What problem does it solve?** The concrete difficulty, why earlier approaches fell short, and only the background this work needs.
+3. **How does it work?** Start with the main diagram. Then follow one small example from input to output (a three-number vector, one benchmark task, a smallest theorem case, two patient groups, one argument), saying at each step what it takes, what it does and why it is needed. Say that the example's numbers are made up unless they come from the paper, and add one line on real scale. Leave comparisons with earlier papers for part 4.
+   - Show an equation only when the work introduces it, changes it or depends on its exact form. Name it by what it does, define its symbols and plug in the same example's numbers. Put standard formulas into words. Evaluation formulas go in part 5, beside the result they explain.
+4. **What is new?** A table of every important claimed contribution, then a short synthesis:
 
    | Part | Already existed (closest earlier work) | What this work changed | Lost without this change |
    | --- | --- | --- | --- |
 
-   Note the check basis in column 2 (`Spatia (§3)`, `BM25 (standard)`, `per §2, primary text not rechecked`, or `via survey`). Measure "Lost without this change" relative to that closest earlier work, say plainly when a claim is mostly relabeling or when an undersold piece is the real contribution, and keep popularity out of novelty claims.
-5. **Why did the result come out this way — should I believe it?** — main evidence, **manuscript richness and experimental completeness** (fairness of baselines, ablations, scaling/failure analysis, appendix depth vs. thin reporting), 1–3 figure guides in Deep Reading (figure number, where to look, visible pattern/exception; embed images only if the interface renders them), strongest rival explanation, and any verified code, version, or review discrepancy. Raise only caveats that change understanding or reuse.
-6. **Is it worth my time, and how would I use it?** — who should read or build on it, grounded in the three value references (experimental/manuscript completeness, open artifacts & empirical lessons, venue tier & age-contextualized traction), transfer preconditions and practical caveats, plus the five integer scores when applicable.
+   In column 2 note how you know (`Spatia (§3)`, `per §2, primary text not rechecked`, `via survey`). Say so plainly when a claim is mostly a new label, or when an undersold piece is the real contribution.
+5. **Why did the result come out this way, and should I believe it?** The main evidence, how complete the experiments are, the strongest other explanation, and any mismatch you confirmed between abstract, tables, code, versions or reviews. Raise only caveats that change how the reader understands or uses the work.
+6. **Is it worth my time, and how would I use it?** Who should read it or build on it, what can be reused, and under what conditions.
 
 ## Diagrams
 
-{{shared/diagrams.md}}
+Draw diagrams as plain-text boxes inside a `text` code block, so they look the same in any terminal or chat (no Mermaid, HTML or images). One main diagram is enough unless training and use, or two branches, differ in a way prose cannot carry.
+
+- Flow top to bottom in 3–7 boxes, at most 72 columns wide without the notes on the right.
+- Use `┌ ─ ┐ │ └ ┘ ├ ┤ ┬ ┴ ┼` and `▼ ▶ ◀`. Split branches with `├───┐` and join side inputs with `──▶` or `◀──┘`. When two boxes share a row, put one note after the rightmost box that covers both.
+- Label arrows with what flows along them, with sizes when known.
+- Keep text inside boxes to short ASCII labels, because wide characters break the alignment. Explain on the right in the user's language: `← ★ …` for new or changed parts, `← ○ …` for reused or outside parts.
+- Before sending, check that every row of a box has equal width, and that the `┬` leaving a box, its `│` and the `▼` entering the next box share a column.
 
 ```text
   question

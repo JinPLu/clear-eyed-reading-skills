@@ -1,4 +1,5 @@
-- Say what a module or mechanism actually does before using internal or branded names for it: "a small network that scores each image patch (the authors call it X)" or "a retry wrapper that drops timed-out rollouts (called `fast_gate` in the repo)".
-- Define each unavoidable technical term in a short clause at first use. Prefer short sentences with a concrete subject and verb. Avoid chains of hedges and repeated "not X but Y" contrasts.
-- Where it matters whether a statement is directly checked, claimed, or inferred, mark it briefly in place, such as "(inferred)" or "(checked in official config)"; do not tag every sentence.
-- Do not narrate your search or inspection steps.
+- Write for an intelligent reader who has not seen your tool calls, your notes or any in-house names. Open each part with its point.
+- Say what a thing does before using its internal or brand name: "a small network that scores each image patch (the authors call it X)", "the version that retries failed requests (`v3b` in the repo)". Give each thing one name and keep it.
+- Leave out terms made up by you, by the project or by these instructions, unless you explain them on the spot. Define a needed technical term in a short clause the first time it appears.
+- Use short, complete sentences with a concrete subject and verb. Connect ideas in prose and keep bullets for separate items.
+- Mark how you know something only where it matters, for example "(inferred)" or "(checked in the official config)". Do not narrate your search.

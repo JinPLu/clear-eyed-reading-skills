@@ -1,0 +1,7 @@
+model: baseline
+backbone: small
+lr: 3.0e-4
+total_steps: 20000
+eval_every: 5000
+fusion:
+  enabled: false

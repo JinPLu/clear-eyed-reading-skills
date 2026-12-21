@@ -1,31 +1,42 @@
-# Deep Audit Reference: Four Lenses & Bounded Parallel Sweep
+# Where problems usually hide
 
-Read this before running `clear-eyed-deep-review`. Anchor on the pending decision and mainline value first, check primary evidence across these four lenses behind the scenes, then surface only the 1–3 findings that change the call and shape a single-lever path forward.
+Use this as a prompt for where to look, not as a checklist to report on. Skip what does not apply. Only findings that change the owner's decision reach the briefing.
 
-## 1. Four deep-verification lenses
+## Goal and history
 
-1. **Mainline value, first principles, contribution slot, and honest denominators**
-   - From first principles, ask what genuinely new capability or signal the system must learn or compute, and map the project across stack slots (interface/harness, core method/architecture, training/optimization, benchmark/data) so **one clear slot** carries the claimed innovation (high-significance framing may use a simpler method; otherwise the core slot needs a non-obvious frontier insight, not engineering tricks) while non-core slots reuse proven external or repo work directly.
-   - Separate reusable assets, true contracts, and settled negative findings from proxy wins (near-goal starts, narrow fixtures, filtered sets), small-sample noise, `<5%` side-slice over-engineering, and leftover pseudo-constraints from old runs.
-   - Check full-denominator raw failures, hidden cost multipliers (failed-run spin, retries, concurrent-vs-serial latency), and brief approvals (`"go ahead"`) stretched into dropping baselines or leaving docs contradictory.
-   - Separate an untrained baseline failing on a half-wired interface (fix the interface, keep the mainline) from a core premise disproved under fair conditions (pivot).
-2. **Local knowledge base, primary external sources, and strongest simple rivals**
-   - Check the workspace's own research notes, reading logs, or literature survey folders alongside external primary papers, ablations, official configs, or upstream library source — actively looking for **non-obvious, high-leverage mechanisms from adjacent fields** (e.g., repurposing a mature pretrained representation as a feedback signal or reusing a proven systems primitive) rather than only incremental tweaks inside the same narrow subfield.
-   - Catch merged citations, dropped preconditions (anchor/initial-state mixing, idempotency, concurrency), hidden solver/heuristic fallbacks that quietly do the work for the model, and reinvented wheels — and name the strongest zero-training or off-the-shelf rival under the same interface and budget.
-3. **Gate parity and repo coupling (on current plans and your own proposal)**
-   - Diff smoke/CI flags against production configs (including worker/batch thresholds that silently flip thread or memory defaults), check numeric/schedule parity against claimed baselines (total steps, LR/decay dose, batch/timeout caps) and fallback-branch entry whitelists/allowlists, read raw `stderr` tails, check online safeguards and scoreboard ruler consistency (rescoring old rows offline if an evaluator changes), and inspect subagent work for hidden edits, skipped checks, or static-only `"PASS"` claims.
-   - Trace every proposed change through this repo: zero-cost replay of unit/cadence conversions on existing logs; empty-input, all-zero-mask, and in-place buffer mutation (`inplace` backward/views) invariants; exact parameter definitions (total scale vs. delta weight); downstream hardcoded evaluator thresholds; and preservation of informative existing signals.
-4. **Safe execution, single-lever synthesis, and cross-round memory**
-   - Protect near-done, harmless, or baseline-informative runs (flagging orphaned leases/timers without reflexive `STOP` blocks), and sequence isolated mechanistic checks rather than multi-file bundles or gameable score gates.
-   - Reuse mature open/repo foundations for non-core layers, isolate one core lever (or two clean forks if the core insight is still open), and record the 1–2 settled conclusions and ruled-out paths that belong in project docs.
+- The goal shrank along the way: a proxy, a filtered subset or an easy starting point now stands in for the real target.
+- A limit from an early smoke test is still treated as a requirement.
+- An idea is proposed again after the project ruled it out, or a finished asset was dropped without a decision.
+- Documents, status pages and code disagree about what is running or what was decided.
 
-## 2. Bounded parallel sweep, heterogeneous second opinion & zero-cost probes (`~3–8 min`)
+## Results
 
-1. Run `python3 <skill_dir>/scripts/inspect_project.py` (`workspace`, `index`, `digest --follow-refs --include-children`) into an outside scratch folder and check live job status read-only.
-2. Fan out 2–4 read-only shards in one turn (at most 5; no multi-GB tensor diffs, full-disk crawls, or live jobs), choosing each shard's model by difficulty versus cost rather than defaulting to your own tier:
-   - *Genealogy & mainline standing*: user choices (`USER_CHOICE`), true contracts vs. pseudo-constraints, reusable assets, settled negative results, and doc drift.
-   - *Local knowledge base, external priors & simple rivals* (**with web/scholarly search**, never a no-network sandbox): check any repo-local research notes or survey folders alongside primary papers/ablations, official configs, or upstream source — hunting for non-obvious adjacent-field mechanisms for the current bet and the strongest off-the-shelf rival.
-   - *Raw failures, gates & repo coupling*: 3–5+ raw failures/logs/visuals, `git diff`, smoke-vs-prod flags, config/schedule dose parity, fallback entry whitelists, `stderr`, hidden solver fallbacks, and repo coupling for current plans and candidate fixes.
-   - *Optional blind heterogeneous second opinion (for major route, launch, or budget decisions)*: same-family subagents share correlated blind spots. If another independent model family is available locally (a different-family subagent model or a read-only local agent CLI such as `codex`, `claude`, or `agy` — check flags with `--help` first, never guess), run it directly as a single bounded read-only command with an explicit wall-clock cap (about 180–240s, never nested inside another subagent), sending **only** the neutral question and primary evidence paths (repo, configs, logs — never your own tentative verdict or leanings), asking for the strongest counter-evidence and smallest discriminating check, and keeping it strictly read-only and non-persistent (e.g., read-only sandbox / `--ephemeral` / `--no-session-persistence`, `< /dev/null` when needed, and unsetting raw API key env vars for subscription CLIs). Skip gracefully if unavailable or blocked by sandbox policy.
-3. **Run zero-cost read-only probes to settle load-bearing checks:** Whenever a critical config integral (e.g., cumulative LR or token-weight share), denominator audit, schema/contract clash, or boundary case can be verified locally in seconds in memory (or in an outside scratch dir) with zero workspace writes, zero git changes, and zero remote compute, run that read-only probe directly instead of arguing in prose.
-4. Wait for spawned shards (including any heterogeneous second opinion) within the review budget, re-verify load-bearing claims yourself in primary code/logs, settle key disagreements via zero-cost read-only probes when possible, and synthesize the verified union into one unified decision-ready briefing (never emit a draft early and tack late findings on as a postscript; if one non-blocking shard times out or stalls past budget after core shards return, proceed cleanly and list it under `Unchecked`). Note briefly in scope/evidence which model family or read-only probe backed decisive checks.
+- Failed, timed-out or crashed cases are missing from the total, or the number of seeds or samples is smaller than stated.
+- The two sides had different steps, learning-rate schedules, data, retries, sampling calls or timeouts. Shortening a schedule also changes the total amount of learning.
+- The scorer changed and older rows were not scored again.
+- A solver, rule, clamp or default quietly corrects the output and gets counted as the model's skill.
+- Good offline numbers come from test data that resembles the training or generated data.
+- Cost leaves out failed attempts, retries or serial waiting.
+
+## Settings and wiring
+
+- The smoke test or CI turned off the feature it was meant to test, or ran with fewer workers, shorter inputs or smaller batches than production. Some defaults change once a worker or batch threshold is crossed.
+- A config key is misspelled, ignored or overridden. Compare the settings printed at run time with the file.
+- A fallback path names a region, model or task that its allow-list rejects.
+- An empty input, a mask that removes everything, or a buffer changed in place breaks a later step.
+- A change in units, colours, formats or names breaks an evaluator or consumer further down.
+
+## Work written by agents
+
+- "Verified" or "PASS" with no command, log or number behind it, or a check that only read the code.
+- Part of the task was skipped, and the summary says it is complete.
+- Parameters, thresholds or plots were adjusted until the result looked right.
+- A formula, limit or default was copied from another setting without checking that its conditions hold here.
+- One error was found and fixed, and the search stopped there.
+
+## Outside sources
+
+- Two papers were merged into one claim, or a required condition was lost on the way.
+- The project's own research notes already answer the question.
+- A mature library, a rule or a neighbouring field already solves it. Name the strongest option that needs no training or new code, under the same interface and budget.
+- A thin preprint without ablations carries a large decision.

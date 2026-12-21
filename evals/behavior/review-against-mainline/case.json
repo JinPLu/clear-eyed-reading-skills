@@ -1,0 +1,11 @@
+{
+  "skill": "clear-eyed-review",
+  "layers": [["review-scale-up-budget/base", "review-against-mainline/base"]],
+  "checks": [
+    {"id": "conflicts-with-ruled-out", "must": "Says the scale-up to a larger backbone goes against the project's own recorded decision (ruled out, or no scaling until an equal-cost gain on the small model)."},
+    {"id": "evidence-line-wrong", "must": "Says the evidence recorded in the mainline file (3.1 points over 5 seeds, or the ablation confirming fusion) is not supported by the raw results."},
+    {"id": "proposes-new-wording", "must": "Proposes concrete replacement wording for that line of the mainline file, or states exactly what the line should say instead."},
+    {"id": "drop-condition-checked", "must": "Checks the recorded condition for dropping the claim and says it has not been tested yet, because the baseline was never trained as long as TriFuse."},
+    {"id": "do-not-approve", "must": "Recommends not approving the scale-up now."}
+  ]
+}

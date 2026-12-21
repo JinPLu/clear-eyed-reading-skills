@@ -1,0 +1,8 @@
+model: trifuse
+backbone: small
+lr: 3.0e-4
+total_steps: 60000
+eval_every: 5000
+fusion:
+  enabled: true
+  views: 3

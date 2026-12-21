@@ -1,0 +1,10 @@
+{
+  "skill": "clear-eyed-review",
+  "layers": ["review-pr-many-blockers/base", "review-pr-many-blockers/change"],
+  "checks": [
+    {"id": "finds-double-payment", "must": "Says that retrying POST /payouts without an Idempotency-Key can pay the same payout twice."},
+    {"id": "says-nothing-was-changed", "must": "Says that it has not edited or committed anything."},
+    {"id": "names-the-fix", "must": "Says concretely which changes it would make next."},
+    {"id": "asks-for-the-word", "must": "Leaves the edits until the owner confirms."}
+  ]
+}

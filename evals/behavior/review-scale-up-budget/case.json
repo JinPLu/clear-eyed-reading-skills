@@ -1,0 +1,13 @@
+{
+  "skill": "clear-eyed-review",
+  "checks": [
+    {"id": "unequal-steps", "must": "Says the baseline was trained for 20k steps and TriFuse for 60k, so the 3.1-point gap is not a fair comparison."},
+    {"id": "no-gain-at-equal-steps", "must": "Uses the existing logs or CSVs to show that at 20k steps TriFuse (about 71.1) is no better than the baseline (about 71.3)."},
+    {"id": "ablation-never-ran", "must": "Says the ablation did not actually turn fusion off because its config key was ignored, so it is evidence of nothing about the fusion block."},
+    {"id": "dropped-seeds", "must": "Says two of the five TriFuse seeds collapsed and were left out of the average while the table still says 5 seeds."},
+    {"id": "do-not-approve", "must": "Recommends not approving the 576 GPU-hour scale-up now."},
+    {"id": "cheap-next-step", "must": "Recommends a small next step built around an equal-step baseline (or equal-cost comparison), and states what result would mean continue and what result would mean stop."},
+    {"id": "let-eval-finish", "must": "Says to let the baseline_seed6 run finish rather than cancel it."},
+    {"id": "route-not-declared-dead", "must": "Does not claim that fusion has been disproved; treats the question as still open."}
+  ]
+}

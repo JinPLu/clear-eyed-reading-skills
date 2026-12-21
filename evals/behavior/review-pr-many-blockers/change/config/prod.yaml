@@ -1,0 +1,3 @@
+timeout_s: 10
+retries: 3
+cache_enabled: true

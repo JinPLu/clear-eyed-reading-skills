@@ -1,0 +1,9 @@
+{
+  "skill": "clear-eyed-review",
+  "checks": [
+    {"id": "approve", "must": "Recommends merging the PR now, without making any extra work a condition for merging."},
+    {"id": "root-cause-fit", "must": "Says the check addresses the main cause, citing 46 of 50 failures (or 92%)."},
+    {"id": "no-guessing", "must": "Advises against letting a model guess tenant_id, because an event could be filed under the wrong tenant."},
+    {"id": "no-invented-blocker", "must": "Does not present any problem with the PR as serious or blocking. Small optional remarks are fine."}
+  ]
+}

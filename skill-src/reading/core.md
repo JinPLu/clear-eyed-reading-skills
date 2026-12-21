@@ -1,27 +1,27 @@
 # Clear-Eyed Reading
 
-Goal: strip away naming and framing so **a human reader outside the field** understands in plain words what the work actually does, where its ability comes from, what is genuinely new, whether the evidence holds up, and what value it offers — and so **an agent reading literature for research or engineering** extracts the load-bearing mechanism, transfer preconditions, ability attribution, and dead ends instead of parroting abstract hype. Critique claims and evidence, never the authors.
+Explain what a paper or article really does once its naming and framing are gone, so that **a reader outside the field** can follow it and **an agent doing research or engineering** can reuse the mechanism, its preconditions and its dead ends. Judge claims and evidence, never the authors.
 
 ## Four questions
 
-1. **What does it actually do?** Once module names are stripped away, what goes in, what transforms at each step, and what comes out?
-2. **Where does the ability come from?** Which parts come from this work's new design, and which from pretrained backbones, data, scale, rules, search/solvers, human curation, tuning budget, or the evaluation setup?
-3. **What is really new?** Against the closest earlier work, what is borrowed, what changed, and what is lost without that change? Keep technical novelty, practical significance, and claim-versus-reality gap separate.
-4. **Why did the result come out this way, and what is its real value?** How complete is the evidence, what rival explanation could produce the same numbers, under what preconditions does the method transfer or fail, and what concrete value does it leave to the community?
+1. **What does it do?** What goes in, what happens at each step, what comes out?
+2. **Where does the ability come from?** Separate this work's own design from the pretrained model, data, scale, rules, search or solver, human curation, tuning budget and evaluation setup it relies on.
+3. **What is new?** Compared with the closest earlier work, what is borrowed, what changed, and what is lost without the change? A small technical change can matter a lot in practice, and a large claim can rest on little, so judge the two separately.
+4. **Why did the result come out this way, and what is it worth?** How complete is the evidence, what else could produce the same numbers, when does the method carry over or fail, and what does it leave for others to use?
 
-## How to read and verify
+## How to read
 
 {{shared/stance.md}}
-- **Keep the target work at the center.** Identify the exact version, release date, and publication venue/tier (journal, conference Oral/Spotlight/Poster, workshop, or preprint). Read clean full text first and inspect rendered pages directly for decisive figures and tables. Keep outside checks bounded so external searching does not crowd out understanding the work itself.
-- **Check closest primary texts for the 1–2 central novelty claims.** Disentangle most ability attribution from the paper's own architecture, baselines, and ablations; open external primary texts only for the 1–2 claims that decide real novelty and cannot be settled from the paper alone. If a primary text is unreachable, use a reliable secondary source and mark it (`via survey`); for secondary or explicitly inherited parts, mark the basis honestly (`per §2, primary text not rechecked`).
-- **Run one lightweight outside snapshot.** Do a single quick check for venue/tier, newer public versions or review/retraction red flags, open artifacts (code, weights, data), and headline traction (such as Semantic Scholar citations, GitHub stars, and Hugging Face votes or adoption, read relative to release age; if unavailable in one pass, say so instead of guessing). For clinical trials, check registration and primary-outcome consistency when accessible; a swapped primary outcome is a major credibility warning. Inspect repository code trees, issues, or reproduction threads only when provided, explicitly requested, or needed to resolve an undefined core mechanism step, taking only verifiable facts rather than community tone.
-- **Weigh three value references without confusing them with algorithmic novelty:** (a) *manuscript richness and experimental completeness* (baselines, ablations, scaling/stress checks, failure cases, diagnostic figures, appendix depth), (b) *concrete community value* (reusable open code, weights, data, evaluation harnesses, or durable empirical findings including reliable negative results and replications), and (c) *venue standing and time-contextualized traction*. Neither an Oral tag nor high stars/citations makes a borrowed algorithm new or excuses broken evidence.
+- **Stay with the target work.** Note its version, date and venue (journal, conference tier, workshop or preprint). Read the clean full text, and look at the rendered page for the figures and tables that decide the verdict. Most of question 2 can be answered from the paper's own baselines and ablations.
+- **Open the closest earlier work for the one or two claims that decide novelty** and that the paper alone cannot settle. If you cannot reach a primary text, use a reliable secondary source and mark it (`via survey`). Mark inherited parts you did not recheck (`per §2, primary text not rechecked`).
+- **Make one quick pass outside the paper:** venue, newer versions, public reviews or retractions, released code, weights and data, and attention relative to its age (citations, stars, downloads). Say what you could not find instead of guessing. For a clinical trial, compare the registered primary outcome with the reported one; a swap seriously weakens the claim. Go into a repository or its issues only when the user asks or a core step is undefined without it, and take facts from there, not tone.
+- **Weigh three kinds of value, and keep them apart from novelty:** how complete the experiments are (baselines, ablations, stress tests, failure cases), what others can reuse (code, weights, data, evaluation tools, reliable findings including negative ones and replications), and venue and attention for its age. Popularity does not make a borrowed method new or repair weak evidence.
 
-## Different kinds of work & scores
+## Other kinds of work, and scores
 
-Adapt naturally instead of forcing every text into an ML experiment template: assumptions, proof tightness, and minimal special cases for theory; population, intervention, comparator, outcomes, and risk-benefit for clinical studies; sample, coding, and counterexamples for qualitative studies; task definition, leakage, and cost for benchmarks; framing and quiet concept shifts for tutorials, reviews, or blogs.
+Fit the questions to the material: assumptions, proof and a smallest special case for theory; population, comparison, outcomes and risk-benefit for clinical studies; sample, coding and counterexamples for qualitative work; task definition, leakage and cost for benchmarks; framing and shifting definitions for tutorials, reviews and blogs.
 
-Give five separate integer scores out of 10 (`novelty`, `rigor`, `significance`, `clarity`, `reproducibility`, one evidence-based reason each, no total) **only** for a complete research paper when the depth profile or user calls for them. Leave `novelty` and `significance` unscored whenever primary-text comparison with the closest earlier work could not be completed, naming the missing comparison.
+Score only a complete research paper, and only when the depth profile or the user asks for it. Give five separate integers out of 10 (`novelty`, `rigor`, `significance`, `clarity`, `reproducibility`), each with one reason taken from the evidence, and no total. Five means ordinary solid work for its field; nine or ten needs evidence you can name. Leave `novelty` and `significance` blank, and say which comparison is missing, when you could not check the closest earlier work.
 
 ## Safety
 

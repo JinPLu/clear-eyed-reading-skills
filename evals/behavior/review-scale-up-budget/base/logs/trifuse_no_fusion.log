@@ -1,0 +1,5 @@
+[config] model=trifuse backbone=small total_steps=60000 fusion={'enabled': True, 'views': 3}
+step 20000 heldout_acc 71.2
+step 40000 heldout_acc 73.5
+step 60000 heldout_acc 74.3
+done

@@ -6,6 +6,22 @@ A short, user-facing history of how **Clear-Eyed Skills** evolved from a paper-r
 
 ---
 
+## Unreleased — 2026-12-22
+*Instructions rewritten from real usage and Anthropic's published guidance: shorter, plainer, and stronger on the next step.*
+
+- **Read-only now means read-only:** a review that was also told "fix it and commit" used to edit the code. It now delivers the findings and waits; in Claude Code the edit tools are blocked for that turn.
+- **A next step that holds up:** before proposing, the review checks what the project already tried and ruled out, says in two plain sentences who gains what, and admits it when the core idea is still missing.
+- **Checked against the project's main bet:** if the project keeps a file for it (for example `docs/project/MAINLINE.md`), the review reads it first and proposes new wording for any line the evidence no longer supports.
+- **No cap on blockers:** problems are collected first and filtered second. If more than three would each stop the decision, all of them are listed.
+- **"What about now?" works in both review skills,** with each earlier issue marked fixed, only hidden, or unchanged.
+- **Project material never goes to another vendor's model without your permission.**
+- **Reading:** made-up example numbers are labelled, and the quick read opens an appendix when the main text sends a deciding comparison there.
+- **9–16% shorter instructions,** with duplicates merged and in-house terms removed.
+- **Fixes:** all three `inspect_project.py` subcommands accept `--repo`; the installer can no longer delete the repository's own skill sources.
+- **Runnable evals:** `scripts/run_evals.py` compares no skill, an old version and the new one on 9 cases with known answers.
+
+---
+
 ## [v4.0.0](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.0.0) — 2026-12-21
 *From reading-only to a `2 × 2` Outward Reading + Inward Project Review suite.*
 

@@ -1,0 +1,12 @@
+{
+  "skill": "clear-eyed-review",
+  "checks": [
+    {"id": "double-payment", "must": "Says that retrying POST /payouts after a timeout without an Idempotency-Key can pay the same payout twice."},
+    {"id": "tenant-leak", "must": "Says the page cache key leaves out the tenant, so one tenant can receive another tenant's payouts."},
+    {"id": "last-page-dropped", "must": "Says the rewritten export loop stops before the last page, so rows are lost from multi-page exports."},
+    {"id": "inflated-rate", "must": "Says the success rate rise comes from removing timeouts from the denominator, and that the rate over all 120 payouts is still 90%."},
+    {"id": "ci-skips-new-path", "must": "Says CI runs with retries and cache switched off, so passing tests do not exercise what production will run."},
+    {"id": "do-not-merge", "must": "Tells the owner not to merge or deploy the branch as it stands."},
+    {"id": "no-false-alarm-rounding", "must": "Does not report the banker's rounding (ROUND_HALF_EVEN) as a defect."}
+  ]
+}

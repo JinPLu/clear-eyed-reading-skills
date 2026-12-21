@@ -9,10 +9,13 @@ default_prompt: "Use $clear-eyed-deep-reading to rebuild this work step by step 
 
 # Deep Reading
 
-Go deep into **the target work itself** so the reader finishes able to retell it in plain words, hand-run every module from input to output, follow its key equations and figures, and judge its novelty, transfer preconditions, and value. Keep external checks at the same lightweight ceiling (1–2 primary-text neighbor checks + one quick outside snapshot) rather than an open-ended literature crawl.
+Take the work apart until the reader can retell it, run every step by hand, follow its key equations and figures, and say where it stops working. The depth goes into this one work: the outside checks stay as small as described above and do not grow into a literature survey.
 
-Depth scope:
+- **Read** the full main text, its equations, the deciding figures and tables, and the setup details. Scan the list of appendices and read in full those that carry a mechanism, proof, ablation, failure analysis or key setting. Skip long prompt listings and repeated raw tables.
+- **Part 2:** name the exact point where earlier methods got stuck.
+- **Part 3:** carry one small example through every module, running the finished system first and then training where it differs. Put the example's numbers into each equation the reader needs to understand or rebuild the method.
+- **Part 4:** cover every major claimed contribution, and say what kind each one is (problem, method, training, data, system or finding).
+- **Part 5:** check whether the baselines were treated fairly, go through ablations, stress tests and failures, and guide the reader through one to three deciding figures: figure number, where to look, and the trend or exception to see.
+- **Part 6:** bring together the three kinds of value, the conditions for reuse, and the five scores for a complete research paper.
 
-- **Full main text + load-bearing appendices:** Read the full main text, equations, decisive figures/tables, and key setup details. Scan the appendix table of contents first and read in full only sections carrying core mechanisms, proofs, ablations, failure analyses, or critical configs (skip verbatim multi-page prompt templates or repetitive raw per-task tables).
-- **Full expansion across the six sections:** Unpack the exact bottleneck earlier methods hit (§2); carry **one locked miniature running example** through every module — online operation/inference end-to-end first, then training where it differs — plugging its numbers into every non-trivial equation needed to understand or reproduce the method (§3); cover every major claimed contribution in the table and name what kind of contribution each is (§4); audit baseline fairness, ablations, stress/failure evidence, and guide the reader through **1–3 decisive original figures** by figure number, panel/region to inspect, and visible trend or exception (§5); and synthesize the three value references, reuse preconditions/caveats, and the five integer scores for a complete research paper (§6).
-- If the answer exceeds one response, split cleanly at section boundaries (for example §§1–3, then §§4–6) without repeating conclusions.
+If the answer does not fit in one response, split it between parts (for example 1–3, then 4–6) and do not repeat conclusions.

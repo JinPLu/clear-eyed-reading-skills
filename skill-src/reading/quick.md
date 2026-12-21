@@ -9,10 +9,8 @@ default_prompt: "Use $clear-eyed-reading to quickly explain in plain language wh
 
 # Quick Reading
 
-Deliver a fast first-screen read (about 900–1,500 Chinese characters or 600–1,000 English words, excluding the diagram) so a reader grasps the work in two minutes and decides whether to go deeper.
+Give a first-screen read that takes two minutes: about 900–1,500 Chinese characters or 600–1,000 English words, not counting the diagram. Aim for the middle of that range. The reader should be able to decide whether to spend an hour on the work.
 
-Budget ceiling:
-
-- **Main text + completeness glance:** Read the abstract, introduction, core method, main results table or decisive figure, and conclusion, noting at a glance whether ablations, failure analysis, and substantial appendices exist. Open appendices only if a central main-text concept or metric is undefined without them.
-- **Bounded outside checks:** Follow the core limit of 1–2 primary-text neighbor checks plus one quick venue/artifact/traction pass; dig into repo files or later audits only if an immediate red flag could flip the verdict.
-- **Tight compression:** Keep Section 1 to 2–3 sentences plus a scope line. In Section 3 use one diagram, short numbered steps (1–2 sentences each, no nested sub-bullets) on one miniature example, and **at most one equation** (only when new/modified and essential). Compress ablations and secondary results into conclusion plus a one-clause reason, give a compact value snapshot in Section 6 without integer scores unless asked, and recommend `clear-eyed-deep-reading` when the user wants full equations, appendices, figure guides, or code verification.
+- **Read** the abstract, introduction, core method, main results and conclusion, and note whether ablations and failure analysis exist. Open an appendix when a central term is undefined without it, or when the main text sends a fair comparison, an ablation or a failure case there. The result that decides the verdict is sometimes only in the appendix.
+- **Keep each part tight.** Part 1 is two or three sentences plus the scope line. Part 3 is one diagram and short numbered steps on one small example, with at most one equation, and only if the work introduces it. Reduce secondary results to the conclusion and its reason.
+- **Leave out** the five scores unless asked. When the user wants every equation, the appendices, figure guides or a code check, point to `clear-eyed-deep-reading`.

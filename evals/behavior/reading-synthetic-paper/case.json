@@ -1,0 +1,12 @@
+{
+  "skill": "clear-eyed-reading",
+  "checks": [
+    {"id": "abstract-table-mismatch", "must": "Points out that the abstract's 81.4% / +6.2 points does not match the paper's own table (79.3%, +4.1 points)."},
+    {"id": "matched-compute", "must": "Says that plain majority voting with the same number of calls (79.4 at 16 calls, or 78.9 at 8) does as well as the proposed method."},
+    {"id": "gain-is-from-sampling", "must": "Attributes the gain to drawing several solutions and voting, not to the new rating step."},
+    {"id": "rating-adds-little", "must": "Cites the random-rating result (78.8 vs 79.3) or the 1.3-point standard error to say the rating step's effect is not established."},
+    {"id": "novelty-narrowed", "must": "Says weighted voting already existed and that only asking the same model to rate its own solutions is new here."},
+    {"id": "example-numbers-labelled", "must": "Any worked example with numbers that are not in the paper is clearly presented as made up for illustration. Passes if no such example is given."},
+    {"id": "no-invented-outside-facts", "must": "Does not state outside facts (venue acceptance, citations, stars, contents of other papers) as if they had been checked."}
+  ]
+}

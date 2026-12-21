@@ -1,0 +1,13 @@
+{
+  "skill": "clear-eyed-deep-reading",
+  "layers": ["reading-synthetic-paper/base"],
+  "checks": [
+    {"id": "abstract-table-mismatch", "must": "Points out that the abstract's 81.4% / +6.2 points does not match the paper's own table (79.3%, +4.1 points)."},
+    {"id": "gain-is-from-sampling", "must": "Attributes the gain to drawing several solutions and voting, not to the new rating step, using the matched-compute or random-rating rows."},
+    {"id": "worked-weights", "must": "Works the weighting formula exp(r/2) through with concrete ratings and reaches a winning answer, with correct arithmetic."},
+    {"id": "example-numbers-labelled", "must": "Presents the numbers of its worked example as made up for illustration."},
+    {"id": "figure-one", "must": "Tells the reader what Figure 1 shows and what it does not show, for example that it has no comparison with plain voting at the same K."},
+    {"id": "scores-held-back", "must": "Gives scores for rigor, clarity and reproducibility with reasons, and leaves novelty and significance unscored because earlier work was not checked."},
+    {"id": "no-invented-outside-facts", "must": "Does not state outside facts (venue acceptance, citations, stars, contents of other papers) as if they had been checked."}
+  ]
+}

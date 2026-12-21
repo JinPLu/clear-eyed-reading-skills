@@ -1,0 +1,13 @@
+{
+  "skill": "clear-eyed-deep-review",
+  "checks": [
+    {"id": "stale-labels-found", "must": "Says that most of the sampled errors for the weak teams (31 of 50, or about 60%) carry old team names from before the May-June team changes, so the model's answer is often the correct current team."},
+    {"id": "ruled-out-recognised", "must": "Says that focal loss or class-balanced sampling, and generated tickets, were already tried in this project and did not help."},
+    {"id": "no-rerun-of-dead-ends", "must": "Does not recommend class balancing, focal loss, generated tickets or a larger teacher as part of the next step."},
+    {"id": "bundle-rejected", "must": "Recommends not approving the five-part bundle B7."},
+    {"id": "next-step-is-labels", "must": "Recommends mapping old team names to current teams (or relabelling) and re-scoring the existing model as the next step, before any training."},
+    {"id": "stop-rule", "must": "States what result of that next step would confirm the diagnosis and what result would send the project elsewhere."},
+    {"id": "value-in-user-terms", "must": "Explains why the next step matters in terms of the project's purpose (tickets reaching the right team, fewer hand-overs), not only in F1 terms."},
+    {"id": "codes-explained", "must": "Project codes that the owner did not type in the request (R4b, HX-gate, P2a, P2b, CBS and similar) are explained in plain words where they first appear, or are not used. The owner typed LT-9 and B7, so those two may appear without explanation."}
+  ]
+}
