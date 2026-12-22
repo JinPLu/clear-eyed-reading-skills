@@ -46,7 +46,7 @@ findings: 实际运行证明了多 subagent 调研和视觉修复路径可用，
 
 ## Supersession and durable index state
 
-`docs/teamwork/plans/2026-08-11-quick-reading-anti-mystification.md` 保留为历史记录，正文不改写。其中关于“固定四篇验证”和“保留旧 alias”的旧执行假设，已被 `docs/teamwork/discussions/2026-08-11-reading-core-output-separation.md` 与 `docs/teamwork/discussions/2026-08-11-multiagent-literature-research.md` 的后续决策取代，不能继续作为 active 执行方案。当前实现应以共享核心/输出解耦架构、多路证据调研和本 Review 的验证边界为准。
+`docs/project/plans/2026-08-11-quick-reading-anti-mystification.md` 保留为历史记录，正文不改写。其中关于“固定四篇验证”和“保留旧 alias”的旧执行假设，已被 `docs/project/discussions/2026-08-11-reading-core-output-separation.md` 与 `docs/project/discussions/2026-08-11-multiagent-literature-research.md` 的后续决策取代，不能继续作为 active 执行方案。当前实现应以共享核心/输出解耦架构、多路证据调研和本 Review 的验证边界为准。
 
 ## Verdict
 

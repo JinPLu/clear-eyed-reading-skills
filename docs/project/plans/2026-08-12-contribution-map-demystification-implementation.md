@@ -49,7 +49,7 @@ Quick 必须覆盖所有会影响理解的重要设计和贡献，只压缩方�
    - 目标表面：两个 `skills/*/SKILL.md` 与 `skills/*/agents/openai.yaml`，由 `scripts/sync_skills.py` 生成。
    - 结果：运行 `python3 scripts/sync_skills.py`，使派生文件反映已审阅的 source/profile 契约；随后运行 `python3 scripts/sync_skills.py --check` 确认无漂移。
    - 保护行为：不直接编辑生成文件来绕过 source；保留各自 frontmatter 名称、默认调用 alias 和 `allow_implicit_invocation: false`。
-   - 依赖/验证：依赖步骤 2–4；审阅两个生成 `SKILL.md` 和两个 metadata 文件的 focused diff，执行 `git diff --check`，并解析 `evals/cases.yaml` 与 Teamwork index JSON。
+   - 依赖/验证：依赖步骤 2–4；审阅两个生成 `SKILL.md` 和两个 metadata 文件的 focused diff，执行 `git diff --check`，并解析 `evals/cases.yaml` 与 index JSON。
 
 6. **独立审查与 clean real-path 前向验收（Independent reviewer + Root）**
    - 目标表面：source、生成结果、eval、README、必要视觉以及临时测试输出（测试输出不入库）。
@@ -62,7 +62,7 @@ Quick 必须覆盖所有会影响理解的重要设计和贡献，只压缩方�
 ## Verification
 
 - **源与派生一致性**：`python3 scripts/sync_skills.py --check` 返回成功；生成的两个 Skill 与 metadata 均只反映 `skill-src/` 的已审阅内容。
-- **结构与格式**：解析 `evals/cases.yaml`；运行 Teamwork schema-v4 index validator（`docs/teamwork/index.json --documents`）；运行 `python3 -m json.tool docs/teamwork/index.json` 和 `git diff --check`；审阅 focused diff，确认无意外文件、分支或 dirty worktree 覆盖。
+- **结构与格式**：解析 `evals/cases.yaml`；运行 schema-v4 index validator（`docs/project/index.json --documents`）；运行 `python3 -m json.tool docs/project/index.json` 和 `git diff --check`；审阅 focused diff，确认无意外文件、分支或 dirty worktree 覆盖。
 - **行为回归**：在目标 harness 运行新增 paired Quick/Deep synthetic multi-claim cases、Quick no-subagent/material gating case，以及受影响的相邻 routing/Quick/Deep cases。验收重点是四步贡献地图、重要设计/贡献完整覆盖、Quick 细节压缩、Deep 细节展开和无默认 boundary-only prose。
 - **独立真实路径**：在干净新会话完成选定 Dyna-2-like Quick/Deep 前向测试；记录输出中候选增量、相关设计/领域核验、目标设计/实验/叙事核验、实际内容/创新/贡献重建的可观察证据，并由独立 reviewer 复核。
 

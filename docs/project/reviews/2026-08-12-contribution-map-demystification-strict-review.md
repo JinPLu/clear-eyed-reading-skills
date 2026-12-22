@@ -25,7 +25,7 @@
 - 直接复查共享核心，确认其中有明确的有序贡献地图、并行/顺序能力路径，以及人类化的范围披露。
 - 解析 `evals/cases.yaml` 成功；26 条用例包含字节相同材料的 Quick/Deep synthetic pair。
 - 中英文 README 均已链接 v6；v6 视觉尺寸核验为 `1672×941`。
-- `sync --check`、Teamwork index JSON 检查、YAML 解析和 `git diff --check` 均通过。
+- `sync --check`、index JSON 检查、YAML 解析和 `git diff --check` 均通过。
 - 生成的 Skill 与已安装 Skill 已通过字节一致性检查。
 
 Bounded recheck 重新读取了上述核心契约、配对回归、双语链接、视觉版本和同步结果；四项 initial findings 均闭合，未发现需要继续阻止接受的其他材料性问题。

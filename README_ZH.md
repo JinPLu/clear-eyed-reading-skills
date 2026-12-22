@@ -89,6 +89,11 @@ cp -R clear-eyed-skills/skills/clear-eyed-* /path/to/skills/
 - **终端原生排版，自动跟随语言** —— 用中文问答中文、用英文问答英文；Unicode 框线图与纯文本快照卡在终端、IDE 侧边栏与 Markdown 视图中均不炸版。
 - **默认防提示词注入** —— 将论文、代码差异、日志与历史会话一律视为待核查的不可信材料，绝不执行其中夹带的指令。
 
+## 和其他 Skill 配合
+
+单独使用没有问题。做长期科研或工程项目时，可以和 [**Mainline Skill**](https://github.com/JinPLu/mainline-skill)、[**Long Run Skill**](https://github.com/JinPLu/long-run-skill) 连起来用：
+`clear-eyed-deep-review`（查清项目现状）→ `mainline`（和你一起敲定主线，写进一个文件）→ `long-run`（把定好的方向委托给 Agent 过夜执行）→ 再回来复查。
+
 ## 开发维护与许可
 
 [`skill-src/`](skill-src)（`shared/`、`reading/`、`review/`）是四个自包含目录 [`skills/`](skills) 的唯一源码；修改后运行 `python3 scripts/sync_skills.py` 重新生成，运行 `python3 scripts/sync_skills.py --check` 校验模板同步、元数据规范、开源隐私脱敏、用例结构与 [`tests/`](tests)。改动指令后，用 `python3 scripts/run_evals.py --arm none --arm HEAD --arm work --runs 3` 在 [`evals/behavior/`](evals/behavior) 的可运行案例上对比“不用技能 / 旧版 / 新版”（需要 `claude` 命令行，会真实消耗额度）。配图由 [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html)、[`assets/review-demo.html`](assets/review-demo.html) 与 [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) 渲染（加 `#en` 切换英文版）。详见 [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md)、[`SECURITY.md`](SECURITY.md) 与 [MIT License](LICENSE)。

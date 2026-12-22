@@ -1837,15 +1837,20 @@ def run_git(repo: Path, *git_args: str) -> tuple[int, str]:
 
 
 def find_docs_root(repo: Path) -> Path | None:
-    """Pick the project's own notes folder; it was docs/teamwork before it became docs/project."""
+    """Pick the project's own notes folder by what it holds, because its name differs between projects."""
     docs = repo / "docs"
-    new, old = docs / "project", docs / "teamwork"
-    # Other repositories may use docs/project for something else, so require a sign that it is the notes folder.
-    if (new / "MAINLINE.md").is_file() or (old.is_symlink() and new.is_dir() and old.resolve() == new.resolve()):
-        return new
-    if old.is_dir():
-        return old
-    return docs if docs.is_dir() else None
+    if not docs.is_dir():
+        return None
+    folders = [d for d in sorted(docs.iterdir()) if d.is_dir() and not d.is_symlink()]
+    for folder in folders:
+        if (folder / "MAINLINE.md").is_file():
+            return folder
+    # Without a mainline file, require an index and at least two of the usual record folders.
+    kinds = ("discussions", "plans", "records", "experiments", "guides")
+    for folder in folders:
+        if (folder / "README.md").is_file() and sum((folder / kind).is_dir() for kind in kinds) >= 2:
+            return folder
+    return docs
 
 
 def collect_doc_files(repo: Path) -> tuple[list[Path], str | None]:
@@ -1889,9 +1894,10 @@ def cmd_workspace(args: argparse.Namespace) -> int:
 
     pending_logs = []
     seen_log_dirs: set[Path] = set()
-    for log_rel in ("experiment-logs", "logs", "docs/project/experiments", "docs/teamwork/experiments", "docs/experiments"):
-        log_dir = repo / log_rel
-        # After the rename docs/teamwork is a link to docs/project: read each real folder once.
+    log_dirs = [repo / "experiment-logs", repo / "logs", repo / "docs" / "experiments"]
+    # Real folders first, so a folder that is also reachable through a link is reported once under its own name.
+    log_dirs += sorted((repo / "docs").glob("*/experiments"), key=lambda d: (d.parent.is_symlink(), d))
+    for log_dir in log_dirs:
         if log_dir.is_dir() and log_dir.resolve() not in seen_log_dirs:
             seen_log_dirs.add(log_dir.resolve())
             for fp in sorted(log_dir.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:60]:

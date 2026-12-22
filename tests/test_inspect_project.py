@@ -526,18 +526,23 @@ class InspectProjectUnitTests(unittest.TestCase):
             return json.loads(out.read_text(encoding="utf-8"))
 
         with tempfile.TemporaryDirectory() as tmp:
-            for layout, folder in (("old", "teamwork"), ("linked", "project"), ("unrelated", "project")):
+            for layout, folder in (("mainline", "project"), ("records", "notes"), ("linked", "project"), ("unrelated", "project")):
                 repo = Path(tmp).resolve() / layout
-                logs = repo / "docs" / folder / "experiments"
-                logs.mkdir(parents=True)
-                (logs / "run-1.md").write_text("# Run 1\n\nStatus: RUNNING\n", encoding="utf-8")
+                notes = repo / "docs" / folder
+                (notes / "experiments").mkdir(parents=True)
+                (notes / "experiments" / "run-1.md").write_text("# Run 1\n\nStatus: RUNNING\n", encoding="utf-8")
                 (repo / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+                if layout == "mainline":
+                    (notes / "MAINLINE.md").write_text("# Mainline\n", encoding="utf-8")
+                elif layout != "unrelated":
+                    (notes / "plans").mkdir()
+                    (notes / "README.md").write_text("# Index\n", encoding="utf-8")
                 if layout == "linked":
-                    (repo / "docs" / "teamwork").symlink_to("project")
+                    (repo / "docs" / "earlier-name").symlink_to(folder)
                 result = snapshot(repo)
                 self.assertEqual(result["pending_experiment_logs"], [f"docs/{folder}/experiments/run-1.md"], layout)
-                # Without a link or MAINLINE.md, docs/project may be anything, so the whole docs folder is read.
-                expected = ("docs", 2) if layout == "unrelated" else (f"docs/{folder}", 1)
+                # Without a mainline file or an index beside record folders, the folder may be anything: read all of docs.
+                expected = ("docs", 2) if layout == "unrelated" else (f"docs/{folder}", 2)
                 self.assertEqual((result["docs"]["root"], result["docs"]["count"]), expected, layout)
 
 

@@ -241,9 +241,9 @@
 
 ### 与主线文件的衔接（同日补充）
 
-`teamwork-collaborate` 改名重写为 `mainline`，专管与用户一起敲定主线，结论写在 `docs/project/MAINLINE.md`。分工是：clear-eyed 只读复查，`mainline` 和用户定主线，`long-run` 起草无人值守任务书。
+原来的协作 Skill 改名重写为 `mainline`，专管与用户一起敲定主线，结论写在 `docs/project/MAINLINE.md`。分工是：clear-eyed 只读复查，`mainline` 和用户定主线，`long-run` 起草无人值守任务书。
 
 - **复查先读主线文件（如果有）：** 对照主张、放弃条件和已否决的方向，也可以质疑主张；只给出哪一行该换成什么，不直接写。没有这个文件时照常工作，不构成依赖。
-- **目录改名：** 同日各项目的 `docs/teamwork/` 改为 `docs/project/`（用户原话“仍要改名”，由 teamwork-simplify 会话转达），旧路径留软链接。`inspect_project.py` 两种目录都认，同一份日志只算一次。
+- **目录改名：** 同日各项目的记录目录统一改为 `docs/project/`（用户原话“仍要改名”）。`inspect_project.py` 不认名字，只看目录内容：有 `MAINLINE.md`，或有索引加至少两类记录目录；同一份日志只算一次。
 - **实测（`review-against-mainline`，满分 5）：** 小模型各 3 次，改动前 4.0，改动后 5.0；差别全在“给出替换文字”，由 0/3 变为 3/3。大模型各 1 次，前 5 后 4，漏的是没有明说放弃条件尚未检验。全部保持只读。
-- **README 暂不写三者的配套流程：** 2026-12-22 查公开的 teamwork-simplify 仓库，里面仍只有旧的 `teamwork-collaborate`。等它推送后再加，链接指向仓库首页。
+- **README 已写三者的配套流程：** `mainline-skill` 于 2026-12-22 上线后补上，链接指向仓库首页。

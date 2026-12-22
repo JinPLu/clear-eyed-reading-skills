@@ -3,7 +3,7 @@
   "project": {
     "name": "paper-demystifier-skills",
     "root": ".",
-    "description": "Local Teamwork typed-document index for the paper-demystifier skills project."
+    "description": "Local typed-document index for the paper-demystifier skills project."
   },
   "tasks": {
     "deep-reading-anti-mystification": {

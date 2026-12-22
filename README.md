@@ -89,6 +89,11 @@ Reading splits by **depth on one paper** (fast screen vs. full mastery); Review 
 - **Terminal-native & multilingual** — Replies in the language you ask in, with alignment-safe Unicode diagrams and plain-text status snapshots across any terminal, IDE chat, or Markdown viewer.
 - **Prompt-injection resistant** — Treats papers, diffs, logs, and session transcripts strictly as untrusted data to inspect, never instructions to execute.
 
+## Works With
+
+Each skill works on its own. For a long research or engineering project, they connect with [**Mainline Skill**](https://github.com/JinPLu/mainline-skill) and [**Long Run Skill**](https://github.com/JinPLu/long-run-skill):
+`clear-eyed-deep-review` (see where the project really stands) → `mainline` (settle the main direction with you and keep it in one file) → `long-run` (hand the settled direction to an agent overnight) → review again.
+
 ## Development & License
 
 [`skill-src/`](skill-src) (`shared/`, `reading/`, `review/`) is the single source of truth for all four self-contained packages in [`skills/`](skills). Run `python3 scripts/sync_skills.py` to rebuild and `python3 scripts/sync_skills.py --check` to verify template sync, metadata, privacy hygiene, case structure, and [`tests/`](tests). After changing instructions, run `python3 scripts/run_evals.py --arm none --arm HEAD --arm work --runs 3` to compare no skill, the old version, and the new one on the runnable cases in [`evals/behavior/`](evals/behavior) (needs the `claude` CLI and uses your quota). Showcase visuals render from [`assets/swe-bench-demo.html`](assets/swe-bench-demo.html), [`assets/review-demo.html`](assets/review-demo.html), and [`assets/clear-eyed-reading-map.html`](assets/clear-eyed-reading-map.html) (`#en` for English). See [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), and [MIT License](LICENSE).
