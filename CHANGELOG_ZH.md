@@ -11,7 +11,7 @@
 
 - **梳理现状有了自己的结构：** 项目想给出什么，背后每条判断成立、倒了还是没验，最近的力气花在哪一条上，每块贡献现在有什么，以及怎么回到最要紧的那条。
 - **等你批准的检查只占一行，** 不再占掉整篇复查；除非最要紧的判断倒了或你主动问，也不会另提新方向。
-- **能读判断表：** 配合 [Mainline Skill](https://github.com/JinPLu/mainline-skill) v5.1.0 写在 `docs/project/MAINLINE.md` 里的判断表，旧格式的文件照常能用。
+- **能读判断表：** 配合 [Mainline Skill](https://github.com/JinPLu/mainline-skill) v0.2.0+ 写在 `docs/project/MAINLINE.md` 里的判断表，旧格式的文件照常能用。
 - **新增可运行案例：** `review-taking-stock`。
 - **测试：** 用 Claude Haiku 5.5 各跑三次，新案例以前满足 7 条里的 5.0 条，现在 6.3 条；对照主线文件复查以前 5 条里 4.3 条，现在 5.0 条。另两个复查案例各跑一次，仍是满分；其余复查案例没有重跑。用 Claude Opus 5.6 重放一个真实项目，梳理现状以前满足 8 条里的 2 条，现在 6 条，各一次。
 

@@ -11,7 +11,7 @@ A short, user-facing history of how **Clear-Eyed Skills** evolved from a paper-r
 
 - **Taking stock has its own shape:** what the project wants to give, whether each claim behind it holds, failed, or is untested, which of them the recent effort went to, what each contribution has so far, and how to get back to the claim that matters most.
 - **A check waiting for approval gets one line** in such a review instead of taking it over, and no new direction is offered unless the main claim has failed or you ask.
-- **Reads the claims table** that [Mainline Skill](https://github.com/JinPLu/mainline-skill) v5.1.0 keeps in `docs/project/MAINLINE.md`. Older files still work.
+- **Reads the claims table** that [Mainline Skill](https://github.com/JinPLu/mainline-skill) v0.2.0+ keeps in `docs/project/MAINLINE.md`. Older files still work.
 - **New runnable case:** `review-taking-stock`.
 - **Tested:** on Claude Haiku 5.5, three runs each, the new case met 5.0 of 7 statements before and 6.3 now, and reviewing against a mainline file 4.3 of 5 before and 5.0 now. Two other review cases were run once each and stayed at full marks; the remaining review cases were not rerun. On one real project replayed with Claude Opus 5.6, taking stock met 2 of 8 statements before and 6 now, one run each.
 
