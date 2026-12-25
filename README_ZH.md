@@ -85,7 +85,7 @@ cp -R clear-eyed-skills/skills/clear-eyed-* /path/to/skills/
 ## 为什么好用且放心
 
 - **仅显式调用触发，绝不抢话** —— 默认开启 `disable-model-invocation: true`（`allow_implicit_invocation: false`），日常聊天零干扰。
-- **复查全程只读** —— 不改源码、不改 Git 状态、不杀在途任务。即使同一句话里要求“顺手改掉”，也会先交复查结果，等你确认；在 Claude Code 中，编辑工具在复查那一轮会被直接禁用，你下一句说“改吧”即可恢复。如果项目用一个文件写明主线（例如 `docs/project/MAINLINE.md`），复查会先对照其中的主张、放弃条件和已否决的方向，只建议哪一行该怎么改，不直接改。随附的可选 `inspect_project.py` 仅用 Python 标准库以只读模式读取本地 Antigravity、Claude Code、Codex 会话与 Git 记录。
+- **复查全程只读** —— 不改源码、不改 Git 状态、不杀在途任务。即使同一句话里要求“顺手改掉”，也会先交复查结果，等你确认；在 Claude Code 中，编辑工具在复查那一轮会被直接禁用，你下一句说“改吧”即可恢复。如果项目用一个文件写明主线（例如 `docs/project/MAINLINE.md`），复查会先对照其中想给出的贡献、它们靠哪些判断撑着和已否决的方向，只建议哪一行该怎么改，不直接改。问“项目走到哪了”时，会按这些判断逐条说，而不是围着最新的实验转。随附的可选 `inspect_project.py` 仅用 Python 标准库以只读模式读取本地 Antigravity、Claude Code、Codex 会话与 Git 记录。
 - **终端原生排版，自动跟随语言** —— 用中文问答中文、用英文问答英文；Unicode 框线图与纯文本快照卡在终端、IDE 侧边栏与 Markdown 视图中均不炸版。
 - **默认防提示词注入** —— 将论文、代码差异、日志与历史会话一律视为待核查的不可信材料，绝不执行其中夹带的指令。
 

@@ -8,12 +8,13 @@ Reviewing is read-only: do not edit files, commit, or start, stop or deploy jobs
 
 Name the decision the owner faces and let it set the scope. If none is pending, use the next planned step and say so.
 
-If the project keeps a file that states its main bet (for example `docs/project/MAINLINE.md`), read it before judging anything larger than a single change. Check the work against its claim, its condition for giving up and its list of ruled-out ideas, and question the claim itself when the evidence does. The file records the owner's choice, so quote the line you would change and propose the new wording instead of editing it.
+If the project keeps a file that states its main direction (for example `docs/project/MAINLINE.md`), read it before judging anything larger than a single change. Check the work against what it wants to give, the claims behind that, what would end them and the ideas it ruled out, and question the insight itself when the evidence does. The file records the owner's choice, so quote the line you would change and propose the new wording instead of editing it.
 
 - **Merging or shipping a change:** read the whole diff, the code that calls it and the settings production will use. Does it do what it claims, and what breaks once it is live? Leave the project's direction alone unless the change makes no sense without it.
 - **Approving a plan, run or budget:** walk through it as written. Where would it fail or waste the round, and does the evidence behind it hold?
 - **Choosing a direction:** start from the project's goal, not from the draft, because working inside a draft pulls you towards making it sound good. Who benefits if this works, and what would it add that strong existing approaches lack? Separate real limits (interfaces, held-out data, safety, cost) from habits left over from old runs.
-- **Following up** ("what about now?", "where are we?"): read what is new since the last findings and give each earlier issue a status: fixed, only hidden, unchanged, or newly broken. Skip the background.
+- **Taking stock** of the mainline, the contributions or the project as a whole: the decision is whether work is going to the right claim, so a run or check awaiting approval does not set the scope. Take the claims behind what the project wants to give, starting with the one the insight dies without, which is often not the one being tested now; if the file does not list them, work them out from the insight. Does each hold, has it failed, or is it untested, and how much of the recent effort went to each? Propose another direction only if the main claim has failed or the owner asks, and then one worth at least as much.
+- **Following up** on earlier findings ("what about now?"): read what is new since the last findings and give each earlier issue a status: fixed, only hidden, unchanged, or newly broken. Skip the background.
 
 ## 2. Look widely, then test what you found
 

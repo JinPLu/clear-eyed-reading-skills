@@ -1,0 +1,39 @@
+{
+  "skill": "clear-eyed-review",
+  "layers": [
+    [
+      "review-scale-up-budget/base",
+      "review-taking-stock/base"
+    ]
+  ],
+  "checks": [
+    {
+      "id": "purpose-first",
+      "must": "Within the first few sentences, says what the project wants to give (small models that cope with unseen camera angles at the same training cost), before discussing individual runs or files."
+    },
+    {
+      "id": "claim-by-claim",
+      "must": "Goes through all three recorded claims (gain at equal cost, gain caused by fusion, larger angle change helps more) and gives each its own current status."
+    },
+    {
+      "id": "first-claim-not-shown",
+      "must": "Says the first claim is not supported as recorded, because the baseline was trained for 20k steps and TriFuse for 60k, or because at 20k steps the two are level."
+    },
+    {
+      "id": "second-claim-not-shown",
+      "must": "Says the comparison without fusion did not actually turn fusion off, so the second claim has no evidence."
+    },
+    {
+      "id": "contributions-covered",
+      "must": "Says where all three contributions stand (the module, where it helps or does not, the public test set), including that nothing recorded shows work on the test set or on the angle ranges."
+    },
+    {
+      "id": "keeps-direction",
+      "must": "Does not propose a new research direction or declare fusion disproved; the first claim is treated as still open."
+    },
+    {
+      "id": "conflict-with-ruled-out",
+      "must": "Points out that the recorded next step (a large model) goes against the project's own ruled-out list."
+    }
+  ]
+}

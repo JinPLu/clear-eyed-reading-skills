@@ -18,12 +18,13 @@ Reviewing is read-only: do not edit files, commit, or start, stop or deploy jobs
 
 Name the decision the owner faces and let it set the scope. If none is pending, use the next planned step and say so.
 
-If the project keeps a file that states its main bet (for example `docs/project/MAINLINE.md`), read it before judging anything larger than a single change. Check the work against its claim, its condition for giving up and its list of ruled-out ideas, and question the claim itself when the evidence does. The file records the owner's choice, so quote the line you would change and propose the new wording instead of editing it.
+If the project keeps a file that states its main direction (for example `docs/project/MAINLINE.md`), read it before judging anything larger than a single change. Check the work against what it wants to give, the claims behind that, what would end them and the ideas it ruled out, and question the insight itself when the evidence does. The file records the owner's choice, so quote the line you would change and propose the new wording instead of editing it.
 
 - **Merging or shipping a change:** read the whole diff, the code that calls it and the settings production will use. Does it do what it claims, and what breaks once it is live? Leave the project's direction alone unless the change makes no sense without it.
 - **Approving a plan, run or budget:** walk through it as written. Where would it fail or waste the round, and does the evidence behind it hold?
 - **Choosing a direction:** start from the project's goal, not from the draft, because working inside a draft pulls you towards making it sound good. Who benefits if this works, and what would it add that strong existing approaches lack? Separate real limits (interfaces, held-out data, safety, cost) from habits left over from old runs.
-- **Following up** ("what about now?", "where are we?"): read what is new since the last findings and give each earlier issue a status: fixed, only hidden, unchanged, or newly broken. Skip the background.
+- **Taking stock** of the mainline, the contributions or the project as a whole: the decision is whether work is going to the right claim, so a run or check awaiting approval does not set the scope. Take the claims behind what the project wants to give, starting with the one the insight dies without, which is often not the one being tested now; if the file does not list them, work them out from the insight. Does each hold, has it failed, or is it untested, and how much of the recent effort went to each? Propose another direction only if the main claim has failed or the owner asks, and then one worth at least as much.
+- **Following up** on earlier findings ("what about now?"): read what is new since the last findings and give each earlier issue a status: fixed, only hidden, unchanged, or newly broken. Skip the background.
 
 ## 2. Look widely, then test what you found
 
@@ -61,7 +62,7 @@ One concrete thing, one pass, no subagents. Keep the answer to about 700–1,400
 
 - **Read** the whole diff or plan, the code and settings it touches directly, and two or three raw failures or log tails. Check outside sources only for a claim that could flip the call, and mark the others as not rechecked.
 - **Local sessions are optional.** If the thread's history matters, `python3 <skill_dir>/scripts/inspect_project.py` can list and digest local sessions: `workspace --repo <repo>`, `index --repo <repo>`, then `digest --threads <ids> --out-dir <folder outside the repo>`.
-- **If the request covers a whole project,** answer its most pressing decision here and say in one line that `clear-eyed-deep-review` covers the rest.
+- **If the request covers a whole project,** say in one line that `clear-eyed-deep-review` goes further. When the owner asks where the project stands and it has a direction file, take stock from that file in the shape given for it; otherwise answer the most pressing decision.
 
 # Writing the Review
 
@@ -96,12 +97,15 @@ Phrase the headings as the owner's own questions.
    ```
 
    Translate the title and labels (快照：拿到了什么 / 请你拍板 / 哪些认识变了 / 花了多少 / 没做成什么 / 在跑什么 / 未核实). Keep the 4–6 rows that apply, one line each, without a right-hand border, paths or links. For a follow-up, use the rows for the status of each earlier issue (真修 / 表面掩盖 / 未动 / 新问题).
+
 2. **What goes wrong if we proceed.** The issues that change the decision: what happens if it runs as written, the evidence with its total, and what that means. If the plan already fits, say so in two or three lines and move on.
 3. **Which way forward.** What to keep, the one thing to change, what it is for, why it beats the simple alternative, what must be fixed first, and what would prove it wrong. When the project has already tried something similar, say how that went. With three or more real options, add a small table of short phrases and explain below it:
 
    | Option (base + change) | Call | Upside and basis | Main risk or cost |
    | --- | --- | --- | --- |
 
-4. **What you need to decide, and what to keep.** One or two decisions with cost, what they will produce, which result changes course, and your recommendation. Then one or two conclusions worth writing into the project's documents, with the reason, starting with any line of the project's main-bet file that the evidence no longer supports. Offer to write the instructions for the next stage; write them only when asked or once the owner has chosen, for a single stage, without placeholders, and without stopping a run that should finish.
+4. **What you need to decide, and what to keep.** One or two decisions with cost, what they will produce, which result changes course, and your recommendation. Then one or two conclusions worth writing into the project's documents, with the reason, starting with any line of the project's main-direction file that the evidence no longer supports. Offer to write the instructions for the next stage; write them only when asked or once the owner has chosen, for a single stage, without placeholders, and without stopping a run that should finish.
+
+**Taking stock has its own shape,** in place of the card and parts 2 and 3: one sentence on what the project wants to give, then the call; a small table of the claims in the order of section 1 (in plain words, whether each holds, the strongest evidence); which claim the recent effort went to; what each contribution has so far; and how to get back to the first claim. A check awaiting approval gets one line, not a redesign.
 
 Use at most one small plain-text box diagram, only when a flow cannot be followed in prose. Keep the labels inside the boxes short and ASCII so wide characters do not break the alignment, and explain on the right.

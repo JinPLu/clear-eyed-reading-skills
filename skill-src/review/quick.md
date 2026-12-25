@@ -13,4 +13,4 @@ One concrete thing, one pass, no subagents. Keep the answer to about 700–1,400
 
 - **Read** the whole diff or plan, the code and settings it touches directly, and two or three raw failures or log tails. Check outside sources only for a claim that could flip the call, and mark the others as not rechecked.
 - **Local sessions are optional.** If the thread's history matters, `python3 <skill_dir>/scripts/inspect_project.py` can list and digest local sessions: `workspace --repo <repo>`, `index --repo <repo>`, then `digest --threads <ids> --out-dir <folder outside the repo>`.
-- **If the request covers a whole project,** answer its most pressing decision here and say in one line that `clear-eyed-deep-review` covers the rest.
+- **If the request covers a whole project,** say in one line that `clear-eyed-deep-review` goes further. When the owner asks where the project stands and it has a direction file, take stock from that file in the shape given for it; otherwise answer the most pressing decision.
