@@ -6,6 +6,16 @@
 
 ---
 
+## [v4.2.1](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.2.1) — 2026-12-26
+*`inspect_project.py` 支持上下文压缩去重与流量遥测。*
+
+- **压缩会话工具调用去重：** Claude Code 触发 `compact_boundary` 后重放的 `preservedSegment` 事件此前会导致工具调用被重复计数，现已按 `tool_use.id` 精确去重。
+- **上下文流量与膨胀遥测：** `inspect_project.py threads` 新增输出 `compactions`、`compact_time`、`large_outputs>=10k` 与 `repeated_reads`，便于在深度复查时直接定位上下文反复压缩与超长工具输出。
+- **配套对齐：** 与 [Mainline Skill](https://github.com/JinPLu/mainline-skill) v0.4.0（一屏双表 `MAINLINE.md` + 按需 `DECISIONS.md`）及 [Long Run Skill](https://github.com/JinPLu/long-run-skill) v0.6.0 协同对齐。
+- **测试：** `tests/test_inspect_project.py` 全部 12 项单元测试（覆盖压缩重放去重、超长输出统计与重复读文件检测）及 `python3 scripts/sync_skills.py --check` 通过。本版未改动技能提示词正文，未重跑模型评测。
+
+---
+
 ## [v4.2.0](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.2.0) — 2026-12-25
 *问项目走到哪了，答的是整个项目，而不是最新的那个实验。*
 

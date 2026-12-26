@@ -6,6 +6,16 @@ A short, user-facing history of how **Clear-Eyed Skills** evolved from a paper-r
 
 ---
 
+## [v4.2.1](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.2.1) — 2026-12-26
+*Compacted-session deduplication and context-traffic telemetry in `inspect_project.py`.*
+
+- **Compaction-safe tool counts in `inspect_project.py`:** Claude Code `compact_boundary` transcripts carry replayed `preservedSegment` events that previously double-counted tool calls. Tool uses are now deduplicated by `tool_use.id`.
+- **Context-traffic telemetry:** `inspect_project.py threads` now reports `compactions`, `compact_time`, `large_outputs>=10k`, and `repeated_reads` so deep reviews can spot context churn and oversized tool outputs directly from session logs.
+- **Companion alignment:** Pairs cleanly with [Mainline Skill](https://github.com/JinPLu/mainline-skill) v0.4.0 (`docs/project/MAINLINE.md` + optional `DECISIONS.md`) and [Long Run Skill](https://github.com/JinPLu/long-run-skill) v0.6.0.
+- **Tested:** 12 `unittest` cases in `tests/test_inspect_project.py` (including compacted `preservedSegment` replay, large-output counting, and repeated-read detection) plus `python3 scripts/sync_skills.py --check`. Skill instructions were not changed, so model evals were not rerun.
+
+---
+
 ## [v4.2.0](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.2.0) — 2026-12-25
 *Ask where the project stands, and the answer is about the project, not about its latest experiment.*
 
