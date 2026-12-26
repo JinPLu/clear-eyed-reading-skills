@@ -1,6 +1,6 @@
 ---
 name: "clear-eyed-deep-reading"
-description: "Deep plain-language rebuild of a research paper, technical blog, or long article so a human reader can retell, redraw, hand-run, and challenge it — and an agent can extract exact mechanisms, equations, preconditions, ablations, and failure bounds — with text diagrams, one shared running example, key equations with numbers, figure guides, and community value. Available only when the user explicitly invokes this skill. Do not use for a quick summary, full translation, or formal peer review."
+description: "Use when the user asks to deeply read, master, reproduce, audit equations and appendices, or extract a full structured knowledge-base card from one research paper, preprint, or long technical article (e.g. 精读, 深拆, 逐公式看透, 核对复现细节). Traces one shared running example through every module and key equation, inspects deciding figures and ablations, and scores complete papers. Do not use for quick first-screen paper triage or multi-paper neighbor checks inside a project discussion (use clear-eyed-reading), full translation, or formal peer review."
 argument_hint: "<paper URL, arXiv id, DOI, or local file>"
 display_name: "Clear-Eyed Deep Reading"
 short_description: "Deep step-by-step rebuild of mechanism, novelty, and evidence"

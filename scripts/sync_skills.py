@@ -295,7 +295,6 @@ def render_skill(family: str, metadata: dict[str, str], profile_body: str, used_
         "---\n"
         f"name: {metadata['name']}\n"
         f"description: {metadata['description']}\n"
-        "disable-model-invocation: true\n"
         f"argument-hint: {quote_yaml(metadata['argument_hint'])}\n"
         f"{READ_ONLY_FRONTMATTER[family]}"
         "---\n\n"
@@ -311,7 +310,7 @@ def render_openai_yaml(metadata: dict[str, str]) -> str:
         f"  short_description: {quote_yaml(metadata['short_description'])}\n"
         f"  default_prompt: {quote_yaml(metadata['default_prompt'])}\n"
         "policy:\n"
-        "  allow_implicit_invocation: false\n"
+        "  allow_implicit_invocation: true\n"
     )
 
 

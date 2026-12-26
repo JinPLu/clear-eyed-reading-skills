@@ -3,4 +3,4 @@ interface:
   short_description: "Deep step-by-step rebuild of mechanism, novelty, and evidence"
   default_prompt: "Use $clear-eyed-deep-reading to rebuild this work step by step in plain language, show what is actually new, and evaluate its evidence, completeness, and community value."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

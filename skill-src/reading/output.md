@@ -5,6 +5,10 @@ Write in the user's language.
 {{shared/plain-words.md}}
 - Put the section, figure, table, equation or link beside the fact it supports.
 
+**Match the shape to the task while keeping every reading rule above intact:**
+- **Standalone read** (the user wants to read, understand or evaluate a specific paper or article): deliver all **Six parts** and **Diagrams** below within the active profile's length budget.
+- **Embedded check in a project, mainline or neighbor discussion** (one or more outside papers are being checked to test novelty, compare setups, borrow a mechanism or rule out a candidate): apply the exact same primary-text verification — rebuild input-to-output mechanics, separate backbone/data-filtering/inference-tool/clock gains, and open deciding ablations or appendices — then **skip the six-part essay and box diagram** unless asked. Report compactly for each paper what the decision needs: real mechanism and preconditions, whether the task/inputs/evaluation clock and denominator actually match, what fair ablations show, exact section/table/code citations, and anything left unchecked in primary text. When three or more papers must be checked at once, use parallel read-only subagents where available and fold their verified facts into the comparison.
+
 ## Six parts
 
 Answer these six reader questions in this order, with headings phrased naturally in the user's language. For material that is not a paper, merge or rename parts that do not fit and keep the order.

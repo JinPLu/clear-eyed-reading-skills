@@ -6,6 +6,16 @@ A short, user-facing history of how **Clear-Eyed Skills** evolved from a paper-r
 
 ---
 
+## [v4.3.0](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.3.0) — 2026-12-27
+*Automatic de-hyped paper reading across mainline and design discussions, with standalone vs. embedded output modes.*
+
+- **Model-visible auto-activation across hosts:** Removed `disable-model-invocation: true` and enabled `allow_implicit_invocation: true` so agents no longer fall back to guessing from titles, abstracts, or memory whenever the user did not type `/clear-eyed-reading`.
+- **Two output shapes for `clear-eyed-reading`, one primary-text bar:** Standalone paper reads keep the full six-part walkthrough and terminal box diagram; embedded checks inside a project mainline, baseline, or neighbor comparison apply the exact same primary-text mechanism, capability-source, and ablation/appendix verification while skipping the six-part essay and diagram so project discussions stay concise.
+- **Tight read-only trigger boundaries on reviews:** `clear-eyed-review` and `clear-eyed-deep-review` activate automatically on natural-language read-only review/audit/stock-taking requests while explicitly excluding direct code-writing or bug-fixing turns (preserving edit tools during ordinary coding in Claude Code).
+- **Tested:** `python3 scripts/sync_skills.py --check`, all 13 `unittest` cases (including activation-flag and read-only frontmatter invariants), and routing/embedded regression cases in `evals/cases.yaml`. Live multi-run `run_evals.py` benchmarks were not rerun for this release.
+
+---
+
 ## [v4.2.1](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.2.1) — 2026-12-26
 *Compacted-session deduplication and context-traffic telemetry in `inspect_project.py`.*
 

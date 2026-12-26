@@ -3,4 +3,4 @@ interface:
   short_description: "Project-wide read-only audit of threads, code, and route"
   default_prompt: "Use $clear-eyed-deep-review to review this project's recent threads, raw results, code and outside references in read-only mode, then give one plain-language briefing that returns to the project's real goal and proposes the next step."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

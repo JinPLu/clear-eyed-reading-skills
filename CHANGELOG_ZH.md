@@ -6,6 +6,16 @@
 
 ---
 
+## [v4.3.0](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.3.0) — 2026-12-27
+*全面开放自动激活：让祛魅读原文成为主线与方案讨论的默认门槛，并按单篇导读 / 项目内嵌双模式分流输出。*
+
+- **解除模型调用封锁：** 移除 `disable-model-invocation: true` 并开启 `allow_implicit_invocation: true`。用户发论文链接，或在讨论主线、对比近邻、核对基线时涉及外部论文，模型无需等待手敲斜杠命令即可自动加载 `clear-eyed-reading`，杜绝只看标题摘要靠猜下判断。
+- **同一套原文核验铁律，两种输出形态：** 单独读论文时照常输出完整六问白话导读与终端框线图；在项目主线或近邻对比中内嵌核查论文时，同样强制还原输入-变换-输出、剥离底座/数据筛选/推理外挂/评测时钟红利并翻查关键消融与附录，但跳过六问长文和框线图，直接交付紧凑的决策硬事实与章节/表号依据。
+- **只读复查精准触发、不误锁改码权限：** `clear-eyed-review` 与 `clear-eyed-deep-review` 支持用自然语言（如“帮我复查把关”“全局复盘现状”）自动激活，同时在触发描述中明确排除直接写代码/修 bug 请求，避免在 Claude Code 日常开发轮次误禁编辑工具。
+- **测试：** `python3 scripts/sync_skills.py --check`、全部单元测试与 `evals/cases.yaml` 新增内嵌主线核查回归项通过；本版未重跑在线 `run_evals.py` 模型对比。
+
+---
+
 ## [v4.2.1](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.2.1) — 2026-12-26
 *`inspect_project.py` 支持上下文压缩去重与流量遥测。*
 

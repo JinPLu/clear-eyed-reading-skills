@@ -1,10 +1,10 @@
 ---
 name: "clear-eyed-reading"
-description: "Fast first-screen read of a research paper, review, technical blog, or article in plain language — helping humans grasp the real mechanism, novelty, evidence, and community value in two minutes, and helping agents extract load-bearing mechanisms and preconditions without hype. Available only when the user explicitly invokes this skill. Do not use for exhaustive section, equation, figure, or appendix coverage; full translation; or formal peer review."
-argument_hint: "<paper URL, arXiv id, DOI, or local file>"
+description: "Use when reading, explaining, comparing, or checking any external research paper, preprint, arXiv link, PDF, technical blog, or neighbor work — whether the user asks about an article directly or a project mainline, baseline, or design discussion depends on what an outside paper really does, assumes, or proves. Rebuilds input-to-output mechanisms, true capability sources, fair ablations, and limits from primary text instead of guessing from titles or abstracts. Do not use for exhaustive equation-by-equation deep rebuilds (use clear-eyed-deep-reading), full translation, formal peer review, or reviewing local code with no outside paper."
+argument_hint: "<paper URL, arXiv id, DOI, local file, or neighbor papers to check>"
 display_name: "Clear-Eyed Reading"
-short_description: "Fast plain-language read of mechanism, novelty, and paper value"
-default_prompt: "Use $clear-eyed-reading to quickly explain in plain language what this article really does, what is actually new, whether its evidence holds up, and what value it offers."
+short_description: "De-hyped primary-text read for papers and neighbor checks"
+default_prompt: "Use $clear-eyed-reading to verify from primary text what this work really does, where its gains come from, what is genuinely new, and whether its evidence holds up."
 ---
 
 # Quick Reading

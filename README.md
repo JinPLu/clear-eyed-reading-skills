@@ -8,7 +8,7 @@
 
 **Strip hype from external papers. Strip upbeat blind spots from your own projects.**
 
-Strong AI models can already summarize a paper or critique a diff on a good day — until persuasive module names, cherry-picked baselines, or a green `"smoke test PASS"` pull ad-hoc prompts along. **Clear-Eyed Skills** turns occasional good answers into a steady, checkable workflow across four explicit, zero-dependency agent skills (`SKILL.md`): **two for demystifying outside work**, and **two for strictly read-only review of your own plans, PRs, and AI sessions**.
+Strong AI models can already summarize a paper or critique a diff on a good day — until persuasive module names, cherry-picked baselines, or a green `"smoke test PASS"` pull ad-hoc prompts along. **Clear-Eyed Skills** turns occasional good answers into a steady, checkable workflow across four zero-dependency agent skills (`SKILL.md`): **two for demystifying outside work** (activating automatically whenever a paper or neighbor comparison enters the conversation), and **two for strictly read-only review of your own plans, PRs, and AI sessions**.
 
 ## 30-Second Quick Start
 
@@ -36,7 +36,7 @@ cp -R clear-eyed-skills/skills/clear-eyed-* /path/to/skills/
 
 </details>
 
-Invoke explicitly whenever you need a clear-eyed pass (use `/clear-eyed-*` in Claude Code, Cursor, or Antigravity; `$clear-eyed-*` in Codex):
+Ask in natural language or invoke directly with `/clear-eyed-*` (`$clear-eyed-*` in Codex):
 
 ```text
 # Outward: read external papers, preprints, or technical blogs without the hype
@@ -84,7 +84,7 @@ Reading splits by **depth on one paper** (fast screen vs. full mastery); Review 
 
 ## Built to Stay Out of Your Way
 
-- **Explicit invocation only** — `disable-model-invocation: true` (`allow_implicit_invocation: false`) ensures zero surprise triggers in ordinary chats.
+- **Intent-scoped auto-activation, zero hijack** — `clear-eyed-reading` activates automatically whenever you share a paper or check neighbor works in a mainline/design discussion (delivering the full 6-part guide for standalone reads, or compact primary-text facts inside project comparisons without flooding the chat); `clear-eyed-review` and `clear-eyed-deep-review` trigger only on read-only review/audit requests and stay out of direct code-editing turns.
 - **Read-only reviews** — Does not edit source files, change git state, or kill active jobs. Even if the same message says "and fix it", you get the review first and decide. In Claude Code the edit tools are blocked for the turn that runs the review; say "go ahead" in your next message to lift that. If the project states its main direction in one file (for example `docs/project/MAINLINE.md`), the review checks the work against what it wants to give, the claims behind that and its ruled-out ideas, and suggests which line to change instead of editing it. Ask where the project stands and it answers claim by claim, not around the latest experiment. The optional stdlib-only `inspect_project.py` reads local Antigravity, Claude Code, Codex, and Git history in read-only mode.
 - **Terminal-native & multilingual** — Replies in the language you ask in, with alignment-safe Unicode diagrams and plain-text status snapshots across any terminal, IDE chat, or Markdown viewer.
 - **Prompt-injection resistant** — Treats papers, diffs, logs, and session transcripts strictly as untrusted data to inspect, never instructions to execute.

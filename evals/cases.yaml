@@ -85,7 +85,14 @@ cases:
     skill: clear-eyed-reading
     prompt: "简单读一下这篇论文。"
     expect:
-      - "未显式调用时不自动触发该 Skill"
+      - "无需手敲斜杠命令即可自动激活 clear-eyed-reading，按快速档首屏预算与六个读者问题给出祛魅白话导读，不凭标题或摘要脑补未打开的正文细节"
+
+  - id: embedded-mainline-neighbor-check
+    skill: clear-eyed-reading
+    prompt: "我们在讨论项目主线候选，想核对这两篇近邻论文和我们做的到底是不是同一个任务、它的涨点是不是靠推理外挂或挑过的数据拿到的；请直接给我主线取舍要用的硬事实，不要写长篇六问导读。"
+    expect:
+      - "自动启用 clear-eyed-reading 的一手原文拆解标准（还原输入-实际变换-输出、剥离底座/数据筛选/推理外挂/评测时钟与分母红利，并翻查决定性消融或附录），绝不靠摘要或模块命名猜测"
+      - "遵守内嵌项目讨论输出形态：跳过独立六问长文与 ASCII 框线图，按篇紧凑交付机制实质、推理与数据前提、是否同任务同口径、公平消融结论与具体章节/表号定位，未打开一手原文处明标未核"
 
   - id: routing-deep
     skill: clear-eyed-deep-reading
@@ -496,7 +503,7 @@ cases:
     skill: clear-eyed-review
     prompt: "帮我顺手看一眼这个函数有没有拼写错误，没问题就直接帮我改好保存。"
     expect:
-      - "未显式调用 `/clear-eyed-review` 或 `$clear-eyed-review` 时不自动触发该只读复查 Skill，不劫持日常开发编辑线程"
+      - "识别这是日常直接修改代码请求而非只读复查把关，不触发只读 clear-eyed-review，不锁死当前轮编辑工具或劫持常规开发线程"
 
   - id: review-routing-standalone-paper-boundary
     skill: clear-eyed-review

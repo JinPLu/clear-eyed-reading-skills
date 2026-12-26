@@ -3,4 +3,4 @@ interface:
   short_description: "Focused read-only check for one PR, plan, or follow-up"
   default_prompt: "Use $clear-eyed-review to check this plan, diff or thread in read-only mode, open with the call and a status snapshot, explain in plain words what would go wrong, and propose one next step."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

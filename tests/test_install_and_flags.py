@@ -54,6 +54,22 @@ class HelperFlagTests(unittest.TestCase):
             for flag in ("--repo", "--workspace", "--cwd"):
                 self.assertIn(flag, text, f"{sub} {flag}")
 
+    def test_generated_skills_allow_model_invocation_with_readonly_reviews(self) -> None:
+        for name in (
+            "clear-eyed-reading",
+            "clear-eyed-deep-reading",
+            "clear-eyed-review",
+            "clear-eyed-deep-review",
+        ):
+            skill_md = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            openai_yaml = (ROOT / "skills" / name / "agents" / "openai.yaml").read_text(encoding="utf-8")
+            self.assertNotIn("disable-model-invocation:", skill_md, name)
+            self.assertIn("allow_implicit_invocation: true", openai_yaml, name)
+            if "review" in name:
+                self.assertIn("disallowed-tools: Edit Write NotebookEdit", skill_md, name)
+            else:
+                self.assertNotIn("disallowed-tools:", skill_md, name)
+
 
 if __name__ == "__main__":
     unittest.main()

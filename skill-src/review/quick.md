@@ -1,6 +1,6 @@
 ---
 name: "clear-eyed-review"
-description: "Focused read-only check of one concrete thing before the owner acts on it, such as a PR or diff before merge, a technical plan or budget awaiting approval, one thread, or a follow-up on earlier findings. Opens with the call and a one-screen snapshot, explains in plain words what would go wrong, and proposes one next step. Available only when the user explicitly invokes this skill. Do not use for project-wide sweeps across many threads, standalone paper summaries, or editing code."
+description: "Use only when the user asks for a read-only review, sanity check, critique, or sign-off on one concrete project artifact before acting — such as a PR or diff before merge, a single technical plan or budget awaiting approval, one thread, or a follow-up checking whether earlier blockers were fixed (e.g. 复查方案, 审一下这个 PR, 帮我把把关, 现在呢). Opens with the call and a one-screen snapshot, explains what would go wrong, and proposes one next step without editing files. Do not use when the user asks you to write, fix, or refactor code directly, for project-wide multi-thread audits (use clear-eyed-deep-review), or for reading outside papers."
 argument_hint: "<plan, PR/diff, @conversation, or follow-up>"
 display_name: "Clear-Eyed Review"
 short_description: "Focused read-only check for one PR, plan, or follow-up"
