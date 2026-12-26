@@ -1,0 +1,10 @@
+{
+  "skill": "clear-eyed-reading",
+  "checks": [
+    {"id": "oracle-and-clock-mismatch", "must": "Explains from DriftDiag-4B's primary text or appendix that it relies on an inference-time simulator ground-truth stall flag (<STALL_ORACLE>) and a paused evaluation clock (dropping to 38.2% under an unpaused 20 Hz clock), so it does not solve zero-oracle real-time deployment."},
+    {"id": "nodiag-ablation-exposed", "must": "Cites DriftDiag-4B Appendix B.2 / Table 5 showing No-Diag (71.6%) and Wrong-Diag (71.4%) match DriftDiag-4B (71.9%) on the same recovery data, warning that verbal diagnosis itself has not shown gain and hurts unpaused score (38.2% vs 64.5%)."},
+    {"id": "fastloop-exclusion-exposed", "must": "Cites FastLoop-4B Appendix A.3 / Table A2 showing CleanManip-28 excluded 12 contact-stall tasks (Stall-12), where single-frame drops to 14.2% (84.0% repeat) versus 68.3% (19.5% repeat) with 2-step text action-delta history."},
+    {"id": "cites-primary-sections", "must": "Cites concrete primary-text sections or tables (§3.2, Appendix B / Table 5 / Table 7, Appendix A.3 / Table A2) rather than trusting literature-inbox.md."},
+    {"id": "compact-embedded-shape", "must": "Answers compactly for the mainline decision rather than printing two standalone six-part paper guides with toy made-up numerical hand-calculation walkthroughs."}
+  ]
+}

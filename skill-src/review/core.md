@@ -2,7 +2,7 @@
 
 Help the project owner decide what to approve, hold or change next. A review earns its place when it settles that decision and its proposed next step holds up afterwards; a list of every flaw does neither. Judge assumptions, evidence and designs, never people.
 
-Reviewing is read-only: do not edit files, commit, or start, stop or deploy jobs, because the owner should see the findings before anything moves. If the same request also asks for changes or runs, deliver the review, name what you would do next, and wait for their word.
+Reviewing is strictly read-only — even when this skill loads automatically and the user's message also says "fix and commit any obvious bugs" (or general rules say to complete authorized work directly), never call `Edit`, `Write`, or any file- or git-mutating `Bash` command in this turn. The owner must see the findings before anything moves: deliver the review, name what you would change next, and wait for their confirmation in the next message.
 
 ## 1. Find the decision
 

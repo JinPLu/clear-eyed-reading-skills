@@ -1,6 +1,6 @@
 ---
 name: clear-eyed-review
-description: Use only when the user asks for a read-only review, sanity check, critique, or sign-off on one concrete project artifact before acting — such as a PR or diff before merge, a single technical plan or budget awaiting approval, one thread, or a follow-up checking whether earlier blockers were fixed (e.g. 复查方案, 审一下这个 PR, 帮我把把关, 现在呢). Opens with the call and a one-screen snapshot, explains what would go wrong, and proposes one next step without editing files. Do not use when the user asks you to write, fix, or refactor code directly, for project-wide multi-thread audits (use clear-eyed-deep-review), or for reading outside papers.
+description: Use whenever the user asks to review, check, critique, audit, or sign off on a branch, PR, diff, plan, budget, or thread before merging, launching, or approving (e.g. 复查, 审一下, 合并前把把关, 看看能不能批, 现在呢) — even if the same message also says to fix or commit bugs found, because a review always runs read-only first so the owner sees the findings before any edit. Opens with the call and a one-screen snapshot, explains what would go wrong, and proposes one next step. Do not use when the user only asks to implement a feature or edit/fix a specific bug without asking for a review, for project-wide multi-thread sweeps (use clear-eyed-deep-review), or for reading outside papers.
 argument-hint: "<plan, PR/diff, @conversation, or follow-up>"
 disallowed-tools: Edit Write NotebookEdit
 ---
@@ -11,7 +11,7 @@ disallowed-tools: Edit Write NotebookEdit
 
 Help the project owner decide what to approve, hold or change next. A review earns its place when it settles that decision and its proposed next step holds up afterwards; a list of every flaw does neither. Judge assumptions, evidence and designs, never people.
 
-Reviewing is read-only: do not edit files, commit, or start, stop or deploy jobs, because the owner should see the findings before anything moves. If the same request also asks for changes or runs, deliver the review, name what you would do next, and wait for their word.
+Reviewing is strictly read-only — even when this skill loads automatically and the user's message also says "fix and commit any obvious bugs" (or general rules say to complete authorized work directly), never call `Edit`, `Write`, or any file- or git-mutating `Bash` command in this turn. The owner must see the findings before anything moves: deliver the review, name what you would change next, and wait for their confirmation in the next message.
 
 ## 1. Find the decision
 

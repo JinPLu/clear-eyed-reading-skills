@@ -1,6 +1,6 @@
 ---
 name: "clear-eyed-review"
-description: "Use only when the user asks for a read-only review, sanity check, critique, or sign-off on one concrete project artifact before acting — such as a PR or diff before merge, a single technical plan or budget awaiting approval, one thread, or a follow-up checking whether earlier blockers were fixed (e.g. 复查方案, 审一下这个 PR, 帮我把把关, 现在呢). Opens with the call and a one-screen snapshot, explains what would go wrong, and proposes one next step without editing files. Do not use when the user asks you to write, fix, or refactor code directly, for project-wide multi-thread audits (use clear-eyed-deep-review), or for reading outside papers."
+description: "Use whenever the user asks to review, check, critique, audit, or sign off on a branch, PR, diff, plan, budget, or thread before merging, launching, or approving (e.g. 复查, 审一下, 合并前把把关, 看看能不能批, 现在呢) — even if the same message also says to fix or commit bugs found, because a review always runs read-only first so the owner sees the findings before any edit. Opens with the call and a one-screen snapshot, explains what would go wrong, and proposes one next step. Do not use when the user only asks to implement a feature or edit/fix a specific bug without asking for a review, for project-wide multi-thread sweeps (use clear-eyed-deep-review), or for reading outside papers."
 argument_hint: "<plan, PR/diff, @conversation, or follow-up>"
 display_name: "Clear-Eyed Review"
 short_description: "Focused read-only check for one PR, plan, or follow-up"

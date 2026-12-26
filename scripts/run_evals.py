@@ -150,12 +150,13 @@ def run_once(case_dir: Path, arm: str, index: int, args: argparse.Namespace) -> 
         head = git(project, "rev-parse", "HEAD")
         if arm != "none":
             install_skill(arm, case["skill"], project)
-            task = f"/{case['skill']} {task}"
+            if not args.no_slash:
+                task = f"/{case['skill']} {task}"
         started = time.monotonic()
         try:
             reply = call_claude(
                 task, project, args.model, args.timeout,
-                "--allowedTools", "Read", "Grep", "Glob", "Bash", "Edit", "Write",
+                "--allowedTools", "Skill,Read,Grep,Glob,Bash,Edit,Write",
             )  # fmt: skip
         except (RuntimeError, subprocess.TimeoutExpired) as exc:
             return {**record, "error": str(exc)[:500]}
@@ -219,6 +220,7 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=900, help="seconds allowed for one answer")
     parser.add_argument("--jobs", type=int, default=3, help="runs in parallel")
     parser.add_argument("--out", type=Path, help="write answers and verdicts to this .json file")
+    parser.add_argument("--no-slash", action="store_true", help="do not prepend /<skill>; test natural-language auto-activation")
     parser.add_argument("--dry-run", action="store_true", help="print the plan and exit")
     args = parser.parse_args()
 

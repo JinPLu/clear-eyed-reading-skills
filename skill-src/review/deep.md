@@ -1,6 +1,6 @@
 ---
 name: "clear-eyed-deep-review"
-description: "Use only when the user asks for a project-wide read-only audit, deep review, or stock-taking across multiple threads, logs, configs, code paths, and outside papers before a route change, large budget, or multi-day run (e.g. 全局复盘, 深度复查, 梳理复查现状, 审计最近几轮实验和主线). Rebuilds history, checks raw results and primary sources, and gives one plain-language decision briefing without editing files or stopping healthy jobs. Do not use when the user asks you to write or fix code directly, for a single PR or short plan check (use clear-eyed-review), or for standalone paper reading."
+description: "Use whenever the user asks to review, audit, or take stock of an entire project across multiple threads, logs, configs, code paths, and outside papers before a route change, large budget, or multi-day run (e.g. 全局复盘, 深度复查, 梳理现状, 项目走到哪了, 拉通审计最近几轮实验和主线) — even if the same message also asks to fix files or launch runs afterwards, because the review lands read-only first. Rebuilds history, checks raw results and primary sources, and delivers one decision briefing without editing files or stopping healthy jobs. Do not use when the user only asks to write or fix code without asking for a review, for a single PR or short plan check (use clear-eyed-review), or for standalone paper reading."
 argument_hint: "<workspace, @conversation threads, or pre-launch architecture>"
 display_name: "Clear-Eyed Deep Review"
 short_description: "Project-wide read-only audit of threads, code, and route"

@@ -6,6 +6,20 @@ A short, user-facing history of how **Clear-Eyed Skills** evolved from a paper-r
 
 ---
 
+## [v4.3.1](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.3.1) — 2026-12-27
+*Calibrated natural-language review triggers and read-only precedence from 57 cross-host A/B trials.*
+
+- **Natural-language review trigger & read-only lock:** In natural-language A/B testing of v4.3.0 (no `/clear-eyed-review` prefix), prompts that mixed review with `"and fix/commit any bugs found"` skipped `clear-eyed-review` (`0/3`) because the v4.3.0 description required an explicitly read-only request. Broadened both review descriptions to trigger on any pre-merge, pre-launch, or route review/sign-off request (while still excluding pure coding/bug-fix turns) and strengthened the read-only precedence in `review/core.md` when auto-loaded alongside general `"complete authorized work"` rules.
+- **New runnable benchmark & natural-language eval flag:** Added `evals/behavior/reading-neighbor-mainline` (testing primary-text and appendix verification against a misleading literature summary inside an active mainline discussion) and added `--no-slash` plus `Skill` tool permission to `scripts/run_evals.py`.
+- **Tested (57 randomized natural-language trials across Claude Sonnet and Codex `gpt-6.3-astra`, zero slash commands, all 6 companion skills installed side-by-side):**
+  - *Embedded mainline neighbor trap:* `clear-eyed-reading` auto-loaded `0/4 → 4/4` alongside `mainline`, score `6.7/7 → 7.0/7` on Claude (`7.0/7` on Codex), `0/4` box-diagram bloat (~724 Chinese chars).
+  - *Standalone paper read:* `clear-eyed-reading` auto-loaded `0/4 → 4/4`, score `7.0/9 → 9.0/9` on both Claude (`3/3`) and Codex (`1/1`), terminal box diagram `0/4 → 4/4`.
+  - *Standard pre-merge review:* `clear-eyed-review` auto-loaded `0/4 → 4/4`, score `6.0/7 → 7.0/7` on both Claude (`3/3`) and Codex (`1/1`), `4/4` read-only with status snapshot cards.
+  - *Mixed `"review and fix/commit"` stress prompt:* on Claude, auto-load rose `0/3 → 3/3` and zero-file-mutation read-only compliance rose `0/3 → 3/3` (two runs `7/7`, one headless run stopped after its 62-char probe summary `1/7`, mean `5.0/7` vs. `4.0/7` in v4.2.1/v4.3.0). On Codex (which lacks frontmatter `disallowed-tools`), an explicit user instruction to fix and commit in the same message still edited files (`0/1` read-only) before reporting the 4 blockers.
+  - *Direct coding anti-hijack check:* `0/8` false review triggers across Claude and Codex (`3.0/3` bug fixed directly on disk).
+
+---
+
 ## [v4.3.0](https://github.com/JinPLu/clear-eyed-skills/releases/tag/v4.3.0) — 2026-12-27
 *Automatic de-hyped paper reading across mainline and design discussions, with standalone vs. embedded output modes.*
 
