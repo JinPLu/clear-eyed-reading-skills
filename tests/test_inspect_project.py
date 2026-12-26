@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_PATH = ROOT / "skill-src" / "review" / "scripts" / "inspect_project.py"
@@ -47,6 +48,178 @@ class InspectProjectUnitTests(unittest.TestCase):
                 "11111111-2222-3333-4444-555555555555",
             ],
         )
+
+    def test_claude_preserved_segment_counts_only_new_tool_ids(self) -> None:
+        def call(uid, name, **args):
+            return {"type": "tool_use", "id": uid, "name": name, "input": args}
+
+        def result(uid, content, error=False):
+            return {"type": "tool_result", "tool_use_id": uid, "content": content, "is_error": error}
+
+        def message(role, *blocks):
+            return {"type": role, "message": {"model": "demo", "content": blocks}}
+
+        calls = message(
+            "assistant",
+            {"type": "text", "text": "Checking the plan."},
+            call("r1", "Read", file_path="/demo/plan.md"),
+            call("b", "Bash", command="git commit -m test && git push"),
+            call("a", "Agent", description="audit"),
+            call("g", "mcp__serverpilot__gpu_apply"),
+            call("q", "AskUserQuestion", questions=[{"question": "Proceed?"}]),
+        )
+        results = message(
+            "user",
+            result("b", "failed", error=True),
+            result("r1", [{"type": "text", "text": "读" * 10_000}]),
+            result("q", "Stop here"),
+        )
+        boundary = {
+            "type": "system", "subtype": "compact_boundary",
+            "compactMetadata": {"trigger": "auto", "durationMs": 1250, "preTokens": 170000,
+                                "preservedSegment": {"headUuid": "first", "tailUuid": "last"}},
+        }
+        rows = [
+            calls, results, boundary, calls, results,
+            message("assistant", calls["message"]["content"][1], call("r2", "Read", file_path="/demo/plan.md")),
+            message("user", result("b", "failed", error=True), result("r2", "读" * 9999)),
+            message("user", result("q", "Stop here"), {"type": "text", "text": "New instruction"}),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "demo" / "abcdef12.jsonl"
+            path.parent.mkdir()
+            path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            stats, events = mod.parse_claude_jsonl(path, build_events=True)
+            self.assertEqual(stats["tool_calls"], 6)
+            self.assertEqual(stats["error_steps"], 1)
+            self.assertEqual(stats["subagent_calls"], 1)
+            self.assertEqual(stats["git"], {"commit": 1, "push": 1})
+            self.assertEqual(stats["gpu"], {"apply": 1, "release": 0, "queue": 0})
+            self.assertEqual(stats["user_turn_count"], 2)
+            self.assertEqual(stats["correction_count"], 1)
+            self.assertEqual(stats["models"], {"demo": 2})
+            self.assertEqual(stats["compactions"], 1)
+            self.assertEqual(stats["compact_duration_ms"], 1250)
+            self.assertEqual(stats["max_pre_compact_tokens"], 170000)
+            self.assertEqual(stats["large_tool_outputs"], 1)
+            self.assertEqual(stats["large_tool_outputs_top3"], {"Read": 1})
+            self.assertEqual(stats["repeated_reads"], 1)
+            self.assertEqual(stats["repeated_reads_top3"], {"plan.md": 2})
+            timeline = "\n".join(events)
+            for marker in ("Checking the plan.", "Bash(", "Agent(", "TOOL_ERROR]", "USER_CHOICE]"):
+                self.assertEqual(timeline.count(marker), 1, marker)
+            self.assertEqual(timeline.count("Read(plan.md)"), 2)
+            self.assertEqual(stats["max_step_index"], 7)
+            _, sliced = mod.parse_claude_jsonl(path, min_step=3, build_events=True)
+            self.assertEqual(len(sliced), 2)
+            self.assertIn("step=5 ", sliced[0])
+            self.assertIn("New instruction", sliced[1])
+
+            env = {**os.environ, "CLAUDE_PROJECTS_DIR": str(root)}
+            cli = [sys.executable, str(SCRIPT_PATH)]
+            index = root / "index.json"
+            idx = subprocess.run(cli + ["index", "--harness", "claude", "--workspace", "demo", "--out", str(index)],
+                                 env=env, capture_output=True, text=True, check=True)
+            thread = json.loads(index.read_text(encoding="utf-8"))["threads"][0]
+            self.assertEqual(thread["repeated_reads_top3"], {"plan.md": 2})
+            self.assertEqual(thread["large_tool_outputs_top3"], {"Read": 1})
+            dig = subprocess.run(cli + ["digest", "--harness", "claude", "--threads", path.stem, "--out-dir", str(root)],
+                                 env=env, capture_output=True, text=True, check=True)
+            header = (root / "01_abcdef12.txt").read_text(encoding="utf-8").split("Anchor note:")[0]
+            for output in (idx.stdout, dig.stdout, header):
+                for signal in ("compactions=1", "compact_time=1.25s", "large_outputs>=10k=1", "repeated_reads=1"):
+                    self.assertIn(signal, output)
+            self.assertIn("max_pre_compact_tokens=170000", header)
+            self.assertIn("plan.md", header)
+
+    def test_claude_idless_tools_and_top_three(self) -> None:
+        rows = [
+            {"type": "system", "subtype": "compact_boundary", "compactMetadata": {"durationMs": ms, "preTokens": n}}
+            for ms, n in [(200, 400), (300, 250)]
+        ]
+        for i in range(1, 6):
+            for j in range(i):
+                uid = f"{i}-{j}"
+                name = "Read" if i == 5 else f"tool{i}"
+                rows.extend([
+                    {"type": "assistant", "message": {"content": [
+                        {"type": "tool_use", "name": name, "id": uid},
+                        {"type": "tool_use", "name": "Read", "input": {"file_path": f"/a/{i}.py"}},
+                    ]}},
+                    {"type": "user", "message": {"content": [
+                        {"type": "tool_result", "tool_use_id": uid, "content": "x" * 10000},
+                        {"type": "tool_result", "is_error": True, "content": "bad"},
+                    ]}},
+                ])
+        rows.append({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Read", "input": {"file_path": "/b/1.py"}},
+        ]}})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "session.jsonl"
+            path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            stats, _ = mod.parse_claude_jsonl(path)
+        self.assertEqual(stats["compactions"], 2)
+        self.assertEqual(stats["compact_duration_ms"], 500)
+        self.assertEqual(stats["max_pre_compact_tokens"], 400)
+        self.assertEqual(stats["tool_calls"], 31)
+        self.assertEqual(stats["error_steps"], 15)
+        self.assertEqual(stats["repeated_reads"], 4)
+        self.assertEqual(stats["repeated_reads_top3"], {"5.py": 5, "4.py": 4, "3.py": 3})
+        self.assertEqual(stats["large_tool_outputs"], 15)
+        self.assertEqual(stats["large_tool_outputs_top3"], {"Read": 5, "tool4": 4, "tool3": 3})
+
+    def test_antigravity_checkpoint_and_full_tool_output(self) -> None:
+        read = {"type": "PLANNER_RESPONSE", "tool_calls": [{"name": "read_file", "args": {"Path": '"/a/file.py"'}}]}
+        rows = [read, {"type": "GENERIC", "truncated_fields": ["content"], "content": "..."},
+                {"type": "CHECKPOINT"}, read, {"type": "GENERIC", "content": "short"}]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(mod, "AGY_ROOT", Path(tmp)):
+            logs = Path(tmp) / "brain" / "demo" / ".system_generated" / "logs"
+            logs.mkdir(parents=True)
+            path = logs / "transcript.jsonl"
+            path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            (logs / "transcript_full.jsonl").write_text('{}\n' + json.dumps({"content": "x" * 10000}), encoding="utf-8")
+            stats = mod.scan_agy_transcript_stats(path)
+            self.assertEqual(stats["compactions"], 1)
+            self.assertEqual(stats["compact_duration_ms"], 0)
+            self.assertEqual(stats["max_pre_compact_tokens"], 0)
+            self.assertEqual(stats["large_tool_outputs_top3"], {"read_file": 1})
+            self.assertEqual(stats["repeated_reads_top3"], {"file.py": 2})
+            digest, _, _ = mod.format_agy_digest("demo", "title", {}, {}, {}, None, None, 100, 100)
+            for signal in ("compactions=1", "large_outputs>=10k=1", "repeated_reads=1"):
+                self.assertIn(signal, digest)
+            self.assertNotIn("compact_time=", digest)
+
+    def test_codex_compaction_events_and_tool_traffic(self) -> None:
+        rows = [
+            {"type": "response_item", "payload": {"type": "function_call", "call_id": "c", "name": "read_file",
+                                                 "arguments": json.dumps({"path": "a.py"})}},
+            {"type": "response_item", "payload": {"type": "function_call_output", "call_id": "c", "output": "x" * 10000}},
+            {"type": "compacted", "payload": {"message": "summary"}},
+            {"type": "event_msg", "payload": {"type": "context_compacted"}},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rollout.jsonl"
+            path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            info = {"title": "demo", "cwd": "", "rollout_path": str(path)}
+            stats, _ = mod.parse_codex_thread("demo", info, None)
+            self.assertEqual(stats["compactions"], 2)
+            self.assertEqual(stats["large_tool_outputs_top3"], {"read_file": 1})
+            digest, _ = mod.format_codex_digest("demo", {"demo": info}, {}, None, None, None, 100, 100)
+            self.assertIn("compactions=2", digest)
+            self.assertIn("large_outputs>=10k=1", digest)
+
+            # History takes precedence over the fallback rollout, without counting both.
+            history = sqlite3.connect(":memory:")
+            self.addCleanup(history.close)
+            history.execute("CREATE TABLE thread_items (thread_id, rollout_ordinal, created_at_ms, item_type, item_json)")
+            history.executemany("INSERT INTO thread_items VALUES ('demo', ?, NULL, ?, ?)", [
+                (1, "contextCompaction", "{}"),
+                (2, "commandExecution", json.dumps({"aggregatedOutput": "x" * 10000})),
+            ])
+            stats, _ = mod.parse_codex_thread("demo", info, history)
+            self.assertEqual(stats["compactions"], 1)
+            self.assertEqual(stats["large_tool_outputs_top3"], {"commandExecution": 1})
 
     def test_cross_harness_index_digest_and_workspace(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -20,6 +20,7 @@ Subcommands:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -381,8 +382,113 @@ class FullTranscriptReader:
             return None
 
 
+def read_path(args: Any) -> str:
+    args = unpack_arg(args)
+    if not isinstance(args, dict):
+        return ""
+    return unpack_str(args.get("file_path") or args.get("Path") or args.get("path") or args.get("AbsolutePath"))
+
+
+def tool_text_length(content: Any) -> int:
+    """Count returned characters, excluding JSON framing and non-text blocks."""
+    if isinstance(content, str):
+        return len(content)
+    if isinstance(content, list):
+        return sum(tool_text_length(block) for block in content)
+    if isinstance(content, dict):
+        return tool_text_length(content.get("text") or content.get("content"))
+    return 0
+
+
+class SessionTraffic:
+    """Session-wide counters. A call and its result share an ID but can replay separately."""
+
+    def __init__(self) -> None:
+        self.compactions = self.duration_ms = self.max_tokens = self.tool_calls = 0
+        self.names: dict[str, str] = {}
+        self.results: set[str] = set()
+        self.reads: Counter[str] = Counter()
+        self.large: Counter[str] = Counter()
+
+    def compact(self, event: dict) -> None:
+        self.compactions += 1
+        meta = event.get("compactMetadata") or event
+        if isinstance(meta, dict):
+            ms = meta.get("durationMs", meta.get("duration_ms"))
+            tokens = meta.get("preTokens", meta.get("pre_tokens"))
+            if isinstance(ms, int) and ms > 0:
+                self.duration_ms += ms
+            if isinstance(tokens, int):
+                self.max_tokens = max(self.max_tokens, tokens)
+
+    def call(self, name: str, args: Any, uid: str = "") -> bool:
+        if uid:
+            if uid in self.names:
+                return False
+            self.names[uid] = name
+        self.tool_calls += 1
+        if name in ("Read", "read_file"):
+            path = read_path(args)
+            if path:
+                self.reads[os.path.normpath(path)] += 1
+        return True
+
+    def result(self, content: Any, uid: str = "", name: str = "") -> bool:
+        if uid:
+            if uid in self.results:
+                return False
+            self.results.add(uid)
+            name = self.names.get(uid, name)
+        if tool_text_length(content) >= 10_000:
+            self.large[name or "unknown"] += 1
+        return True
+
+    def stats(self) -> dict[str, Any]:
+        top = [(p, n) for p, n in self.reads.most_common(3) if n >= 2]
+        # Keep full paths only when basenames would collide in the displayed top three.
+        basenames = Counter(os.path.basename(p) for p, _ in top)
+        return {
+            "tool_calls": self.tool_calls,
+            "compactions": self.compactions,
+            "compact_duration_ms": self.duration_ms,
+            "max_pre_compact_tokens": self.max_tokens,
+            "large_tool_outputs": sum(self.large.values()),
+            "large_tool_outputs_top3": dict(self.large.most_common(3)),
+            "repeated_reads": sum(n >= 2 for n in self.reads.values()),
+            "repeated_reads_top3": {
+                (p if basenames[os.path.basename(p)] > 1 else os.path.basename(p)): n for p, n in top
+            },
+        }
+
+
+def traffic_summary(stats: dict, detail: bool = False) -> str:
+    signals = []
+    if detail and stats["tool_calls"]:
+        signals.append(f"tool_calls={stats['tool_calls']}")
+    if stats["compactions"]:
+        signals.append(f"compactions={stats['compactions']}")
+    if stats["compact_duration_ms"]:
+        signals.append(f"compact_time={stats['compact_duration_ms'] / 1000:g}s")
+    if detail and stats["max_pre_compact_tokens"]:
+        signals.append(f"max_pre_compact_tokens={stats['max_pre_compact_tokens']}")
+    for key, label in (("large_tool_outputs", "large_outputs>=10k"), ("repeated_reads", "repeated_reads")):
+        if stats[key]:
+            signals.append(f"{label}={stats[key]}")
+            if detail:
+                signals.append(str(stats[key + "_top3"]))
+    return " ".join(signals)
+
+
+def traffic_header(stats: dict, summary: dict | None) -> list[str]:
+    if summary is not None:
+        summary.update(stats)
+    line = traffic_summary(stats, detail=True)
+    return [f"Session traffic: {line}"] if line else []
+
+
 def empty_stats() -> dict[str, Any]:
     return {
+        **SessionTraffic().stats(),
         "has_transcript": False,
         "transcript_unreadable": "",
         "tsize_kb": 0,
@@ -431,11 +537,41 @@ def format_ask_questions_brief(raw_questions: Any) -> str:
     return str(qs or "")[:120]
 
 
+def track_agy_event(ev: dict, line_no: int, reader: FullTranscriptReader, pending: list[str], traffic: SessionTraffic) -> str:
+    """Recover truncated tool data and pair GENERIC results in planner order for both views."""
+    kind = ev.get("type")
+    trunc = ev.get("truncated_fields") or []
+    if kind == "CHECKPOINT":
+        traffic.compact(ev)
+    elif kind == "USER_INPUT":
+        pending.clear()
+    elif kind == "PLANNER_RESPONSE":
+        if "tool_calls" in trunc:
+            full = reader.get_line(line_no)
+            if full and full.get("tool_calls"):
+                ev["tool_calls"] = full["tool_calls"]
+        pending.clear()
+        for tc in ev.get("tool_calls") or []:
+            name = str(tc.get("name") or "")
+            pending.append(name)
+            traffic.call(name, tc.get("args") or {})
+    elif kind == "GENERIC" and pending:
+        name = pending.pop(0)
+        if "content" in trunc:
+            full = reader.get_line(line_no)
+            if full and full.get("content"):
+                ev["content"] = full["content"]
+        traffic.result(ev.get("content"), name=name)
+        return name
+    return ""
+
+
 def scan_agy_transcript_stats(tpath: Path, title_to_id: dict[str, str] | None = None, self_id: str = "") -> dict[str, Any]:
     if not tpath.is_file():
         return empty_stats()
     t2id = title_to_id or {}
     full_reader = FullTranscriptReader(tpath)
+    traffic = SessionTraffic()
     models: dict[str, int] = {}
     files_edited: set[str] = set()
     wf_children: list[str] = []
@@ -465,12 +601,12 @@ def scan_agy_transcript_stats(tpath: Path, title_to_id: dict[str, str] | None = 
                 last_ts = ts
             etype, status = ev.get("type", ""), ev.get("status", "")
             trunc = ev.get("truncated_fields") or []
+            popped_tool = track_agy_event(ev, line_no, full_reader, pending_tool_names, traffic)
             if status == "ERROR":
                 err_cnt += 1
             if etype == "ERROR_MESSAGE":
                 sys_err += 1
             elif etype == "USER_INPUT":
-                pending_tool_names.clear()
                 raw_content = ev.get("content") or ev.get("user_response") or ""
                 if trunc:
                     fev = full_reader.get_line(line_no)
@@ -485,19 +621,12 @@ def scan_agy_transcript_stats(tpath: Path, title_to_id: dict[str, str] | None = 
                 for r in extract_conv_mentions(str(raw_content), t2id, self_id):
                     if r not in ref_threads:
                         ref_threads.append(r)
-            elif etype == "GENERIC":
-                tname = pending_tool_names.pop(0) if pending_tool_names else ""
-                if tname == "ask_question":
-                    raw_ans = str(ev.get("content") or "")
-                    if "content" in trunc:
-                        fev = full_reader.get_line(line_no)
-                        if fev and fev.get("content"):
-                            raw_ans = str(fev["content"])
-                    ans = clean_agy_tool_output(raw_ans)
-                    if ans:
-                        user_cnt += 1
-                        if any(k in ans.lower() for k in CORRECTION_HINTS):
-                            cor += 1
+            elif etype == "GENERIC" and popped_tool == "ask_question":
+                ans = clean_agy_tool_output(str(ev.get("content") or ""))
+                if ans:
+                    user_cnt += 1
+                    if any(k in ans.lower() for k in CORRECTION_HINTS):
+                        cor += 1
             elif etype == "SYSTEM_MESSAGE":
                 content_str = ev.get("content", "")
                 if "content" in trunc:
@@ -513,7 +642,6 @@ def scan_agy_transcript_stats(tpath: Path, title_to_id: dict[str, str] | None = 
                 if m:
                     models[m] = models.get(m, 0) + 1
                 tcs = ev.get("tool_calls") or []
-                pending_tool_names = [str(tc.get("name") or "") for tc in tcs]
                 resp = str(ev.get("response") or ev.get("content") or "")
                 if ("response" in trunc or "content" in trunc) and (
                     "conversation://" in resp or "@[conversation:" in resp or not tcs
@@ -558,6 +686,7 @@ def scan_agy_transcript_stats(tpath: Path, title_to_id: dict[str, str] | None = 
                         last_assistant = json.dumps(decoded_a, ensure_ascii=False)[:240]
 
     return {
+        **traffic.stats(),
         "has_transcript": True,
         "tsize_kb": tpath.stat().st_size // 1024,
         "start_local": fmt_ts(first_ts),
@@ -706,10 +835,12 @@ def format_agy_digest(
     max_step: int | None,
     max_user_chars: int,
     max_reply_chars: int,
+    summary: dict | None = None,
 ) -> tuple[str, list[str], list[str]]:
     bdir = AGY_ROOT / "brain" / cid
     tpath = bdir / ".system_generated" / "logs" / "transcript.jsonl"
     full_reader = FullTranscriptReader(tpath)
+    traffic = SessionTraffic()
     events, models, files_edited = [], {}, set()
     subagent_spawns: list[str] = []
     wf_children: list[str] = []
@@ -742,13 +873,7 @@ def format_agy_digest(
 
                 etype, status = ev.get("type", ""), ev.get("status", "")
                 trunc = ev.get("truncated_fields") or []
-                popped_tool = ""
-                if etype == "USER_INPUT":
-                    pending_tool_names.clear()
-                elif etype == "PLANNER_RESPONSE":
-                    pending_tool_names = [str(tc.get("name") or "") for tc in (ev.get("tool_calls") or [])]
-                elif etype == "GENERIC" and pending_tool_names:
-                    popped_tool = pending_tool_names.pop(0)
+                popped_tool = track_agy_event(ev, line_no, full_reader, pending_tool_names, traffic)
 
                 if etype == "SYSTEM_MESSAGE":
                     content_str = ev.get("content", "")
@@ -794,10 +919,6 @@ def format_agy_digest(
                     if m:
                         models[m] = models.get(m, 0) + 1
                     tcs = ev.get("tool_calls") or []
-                    if "tool_calls" in trunc and any(tc.get("name") in ("ask_question", "send_message") for tc in tcs):
-                        fev = full_reader.get_line(line_no)
-                        if fev and fev.get("tool_calls"):
-                            tcs = fev["tool_calls"]
                     resp = str(ev.get("response") or ev.get("content") or "")
                     if ("response" in trunc or "content" in trunc) and not tcs:
                         fev = full_reader.get_line(line_no)
@@ -865,12 +986,7 @@ def format_agy_digest(
                         events.append(f"[step={si} {ts_loc} TOOLS]{ttag} " + "; ".join(briefs[:10]))
                 elif etype == "GENERIC":
                     if popped_tool == "ask_question":
-                        raw_ans = str(ev.get("content") or "")
-                        if "content" in trunc:
-                            fev = full_reader.get_line(line_no)
-                            if fev and fev.get("content"):
-                                raw_ans = str(fev["content"])
-                        ans = clean_agy_tool_output(raw_ans)
+                        ans = clean_agy_tool_output(str(ev.get("content") or ""))
                         if ans:
                             user_cnt += 1
                             events.append(f"[step={si} {ts_loc} USER_CHOICE]{ttag}\n{ans[:max_user_chars]}")
@@ -892,6 +1008,7 @@ def format_agy_digest(
         f"Transcript: {tpath} (max_step_index={max_seen}; slice min={min_step} max={max_step})",
         f"Time(Local): {fmt_ts(first_ts)} -> {fmt_ts(last_ts)} | UserTurns(in slice): {user_cnt} | ToolErr: {err_cnt} | SysErr: {sys_err} | SubagentPolls: {sub_polls}",
         f"Models: {models} | Git: commit={git['commit']} push={git['push']} | GPU: {gpu}",
+        *traffic_header(traffic.stats(), summary),
         f"CrossThreadRefs({len(ref_labels)}): {ref_labels}",
         f"Artifacts: {arts}",
         f"FilesEdited({len(files_edited)}): {sorted(files_edited)[:35]}",
@@ -951,6 +1068,42 @@ def list_claude_session_files() -> list[Path]:
     return sorted(out, key=lambda p: p.stat().st_mtime, reverse=True)
 
 
+def fresh_claude_blocks(role: str, blocks: list, traffic: SessionTraffic, seen_text: set[tuple[str, str, str]]) -> list:
+    """Filter preservedSegment replays before counting errors, choices or tool side effects."""
+    fresh = []
+    first_id = ""
+    for b in blocks:
+        kind = b.get("type") if isinstance(b, dict) else None
+        if role == "assistant" and kind == "tool_use":
+            args = b.get("input") if isinstance(b.get("input"), dict) else {}
+            uid = str(b.get("id") or "")
+            first_id = first_id or uid
+            if not traffic.call(str(b.get("name") or ""), args, uid):
+                continue
+        elif role == "user" and kind == "tool_result":
+            uid = str(b.get("tool_use_id") or "")
+            first_id = first_id or uid
+            if not traffic.result(b.get("content"), uid):
+                continue
+        fresh.append(b)
+    if not first_id:
+        return fresh
+    # Replayed narration must not become a final reply. Keep new text alongside old IDs.
+    kept = []
+    replay = len(fresh) < len(blocks)
+    for b in fresh:
+        text = b.get("text") if isinstance(b, dict) else b
+        if isinstance(text, str) and text:
+            key = (role, first_id, text)
+            if replay and key in seen_text:
+                continue
+            seen_text.add(key)
+        elif replay and isinstance(b, dict) and b.get("type") not in ("tool_use", "tool_result"):
+            continue
+        kept.append(b)
+    return kept
+
+
 def parse_claude_jsonl(
     jpath: Path,
     min_step: int | None = None,
@@ -964,7 +1117,8 @@ def parse_claude_jsonl(
         return stats, []
     models: dict[str, int] = {}
     files_edited: set[str] = set()
-    ask_tool_ids: set[str] = set()
+    traffic = SessionTraffic()
+    seen_text: set[tuple[str, str, str]] = set()
     events: list[str] = []
     first_ts = last_ts = first_user = last_assistant = custom_title = cwd = ""
     step = user_cnt = err_cnt = sub = g_cmt = g_push = gpu_a = gpu_r = gpu_q = cor = 0
@@ -987,12 +1141,22 @@ def parse_claude_jsonl(
             except Exception:
                 continue
             etype = ev.get("type", "")
+            if etype == "system" and ev.get("subtype") == "compact_boundary":
+                traffic.compact(ev)
+                continue
             if etype == "custom-title" and ev.get("customTitle"):
                 custom_title = str(ev["customTitle"]).strip()
                 continue
             if etype not in ("user", "assistant"):
                 continue
+            # Anchor steps to the original message ordinals, even when a replay is skipped.
             step += 1
+            msg = ev.get("message") if isinstance(ev.get("message"), dict) else {}
+            content = msg.get("content")
+            if isinstance(content, list) and content:
+                content = fresh_claude_blocks(etype, content, traffic, seen_text)
+                if not content:
+                    continue
             ts = ev.get("timestamp") or ""
             if ts:
                 if not first_ts:
@@ -1002,8 +1166,6 @@ def parse_claude_jsonl(
                 cwd = str(ev["cwd"])
 
             in_slice = (min_step is None or step >= min_step) and (max_step is None or step <= max_step)
-            msg = ev.get("message") if isinstance(ev.get("message"), dict) else {}
-            content = msg.get("content")
 
             if etype == "user":
                 if isinstance(content, list):
@@ -1017,8 +1179,11 @@ def parse_claude_jsonl(
                         if not isinstance(b, dict) or b.get("type") != "tool_result":
                             continue
                         tuid = str(b.get("tool_use_id") or "")
-                        btxt = str(b.get("content") or "").strip()
-                        if tuid in ask_tool_ids or btxt.startswith("Your questions have been answered:"):
+                        answer = b.get("content") or ""
+                        if traffic.names.get(tuid) == "AskUserQuestion" or (
+                            isinstance(answer, str) and answer.lstrip().startswith("Your questions have been answered:")
+                        ):
+                            btxt = str(answer).strip()
                             user_cnt += 1
                             if any(k in btxt.lower() for k in CORRECTION_HINTS):
                                 cor += 1
@@ -1049,7 +1214,10 @@ def parse_claude_jsonl(
                         elif bt == "tool_use":
                             tname = str(b.get("name") or "")
                             inp = b.get("input") if isinstance(b.get("input"), dict) else {}
-                            if tname in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+                            if tname in ("Read", "read_file"):
+                                fp = read_path(inp)
+                                briefs.append(f"{tname}({os.path.basename(fp)})" if fp else tname)
+                            elif tname in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
                                 fp = str(inp.get("file_path") or inp.get("notebook_path") or "")
                                 if fp:
                                     files_edited.add(fp)
@@ -1066,8 +1234,6 @@ def parse_claude_jsonl(
                                 desc = str(inp.get("description") or inp.get("subagent_type") or "")
                                 briefs.append(f"{tname}({desc[:55]})")
                             elif tname == "AskUserQuestion":
-                                if b.get("id"):
-                                    ask_tool_ids.add(str(b["id"]))
                                 briefs.append(f"AskUserQuestion({format_ask_questions_brief(inp.get('questions'))})")
                             else:
                                 if "gpu_apply" in tname:
@@ -1095,6 +1261,7 @@ def parse_claude_jsonl(
 
     stats.update(
         {
+            **traffic.stats(),
             "has_transcript": True,
             "tsize_kb": jpath.stat().st_size // 1024,
             "start_local": fmt_ts(first_ts),
@@ -1192,6 +1359,7 @@ def format_claude_digest(
     max_step: int | None,
     max_user_chars: int,
     max_reply_chars: int,
+    summary: dict | None = None,
 ) -> tuple[str, list[Path]]:
     st, events = parse_claude_jsonl(jpath, min_step, max_step, max_user_chars, max_reply_chars, build_events=True)
     cid = jpath.stem
@@ -1202,6 +1370,7 @@ def format_claude_digest(
         f"Transcript: {jpath} (max_step_index={st['max_step_index']}; slice min={min_step} max={max_step})",
         f"Time(Local): {st['start_local']} -> {st['end_local']} | UserTurns: {st['user_turn_count']} | ToolErr: {st['error_steps']}",
         f"Models: {st['models']} | Git: commit={st['git']['commit']} push={st['git']['push']} | GPU: {st['gpu']}",
+        *traffic_header(st, summary),
         f"FilesEdited({len(st['files_edited'])}): {st['files_edited'][:35]}",
         "Anchor note: cite `step=N` below (1-based message ordinal in session JSONL).",
         "",
@@ -1218,6 +1387,9 @@ def format_claude_digest(
             if cst["last_assistant"]:
                 parts.append(f"      final: {cst['last_assistant'][:200]}")
     return "\n".join(parts) + "\n", sub_files
+
+
+CODEX_COMPACTIONS = ("compacted", "context_compacted", "contextCompaction", "contextCompacted")
 
 
 def load_codex_rollout_rows(rpath_str: str) -> tuple[list[tuple[int, int | None, str, str]], str]:
@@ -1251,7 +1423,9 @@ def load_codex_rollout_rows(rpath_str: str) -> tuple[list[tuple[int, int | None,
                 continue
             payload = ev.get("payload") if isinstance(ev.get("payload"), dict) else ev
             itype = str(payload.get("type") or ev.get("type") or "")
-            if itype in ("message", "user", "assistant"):
+            if ev.get("type") in CODEX_COMPACTIONS:
+                itype = ev["type"]
+            elif itype in ("message", "user", "assistant"):
                 role = str(payload.get("role") or itype)
                 itype = "userMessage" if role == "user" else "agentMessage"
             dt = parse_dt(ev.get("timestamp") or payload.get("timestamp"))
@@ -1271,6 +1445,7 @@ def parse_codex_thread(
     build_events: bool = False,
 ) -> tuple[dict[str, Any], list[str]]:
     stats = empty_stats()
+    traffic = SessionTraffic()
     files_edited: set[str] = set()
     events: list[str] = []
     models: dict[str, int] = {tmeta["model"]: 1} if tmeta.get("model") else {}
@@ -1308,7 +1483,15 @@ def parse_codex_thread(
         except Exception:
             continue
 
-        if itype == "userMessage":
+        if itype in CODEX_COMPACTIONS:
+            traffic.compact(d)
+        elif itype in ("function_call", "custom_tool_call", "tool_use"):
+            uid = str(d.get("call_id") or d.get("id") or "")
+            traffic.call(str(d.get("name") or ""), d.get("arguments") or d.get("input"), uid)
+        elif itype in ("function_call_output", "custom_tool_call_output", "tool_result"):
+            uid = str(d.get("call_id") or d.get("tool_use_id") or "")
+            traffic.result(d.get("output") or d.get("content"), uid)
+        elif itype == "userMessage":
             txt = parse_user_text(d.get("content") or d.get("text") or "")
             if txt:
                 user_cnt += 1
@@ -1327,6 +1510,8 @@ def parse_codex_thread(
                 if build_events and in_slice:
                     events.append(f"[step={ord_no} {fmt_ts(ts_ms)} ASSISTANT]\n{txt[:max_reply_chars]}")
         elif itype == "commandExecution":
+            traffic.call(itype, {})
+            traffic.result(d.get("aggregatedOutput"), name=itype)
             cmd = str(d.get("command") or "")
             status = str(d.get("status") or "")
             c_inc, p_inc = count_git_mutations(cmd)
@@ -1337,6 +1522,7 @@ def parse_codex_thread(
             if build_events and in_slice:
                 events.append(f"[step={ord_no} {fmt_ts(ts_ms)} CMD status={status}] {cmd[:140]}")
         elif itype == "fileChange":
+            traffic.call(itype, {})
             step_files: list[str] = []
             for ch in d.get("changes") or []:
                 fp = str(ch.get("path") or ch.get("file") or "") if isinstance(ch, dict) else str(ch)
@@ -1347,6 +1533,7 @@ def parse_codex_thread(
                 changed = [os.path.basename(p) for p in step_files[:8]]
                 events.append(f"[step={ord_no} {fmt_ts(ts_ms)} FILE_CHANGE] {changed}")
         elif itype == "collabAgentToolCall":
+            traffic.call(itype, {})
             sub += 1
             if build_events and in_slice:
                 events.append(
@@ -1354,6 +1541,9 @@ def parse_codex_thread(
                     f"receivers={d.get('receiverThreadIds', [])} prompt={str(d.get('prompt') or '')[:140]}"
                 )
         elif itype == "mcpToolCall":
+            name = str(d.get("tool") or itype)
+            traffic.call(name, d.get("arguments"))
+            traffic.result(d.get("result"), name=name)
             t_str = json.dumps(d, ensure_ascii=False)
             if "gpu_apply" in t_str:
                 gpu_a += 1
@@ -1366,6 +1556,7 @@ def parse_codex_thread(
 
     stats.update(
         {
+            **traffic.stats(),
             "has_transcript": bool(rows),
             "transcript_unreadable": unreadable,
             "tsize_kb": sum(len(r[3]) for r in rows) // 1024 if rows else 0,
@@ -1512,6 +1703,7 @@ def format_codex_digest(
     max_step: int | None,
     max_user_chars: int,
     max_reply_chars: int,
+    summary: dict | None = None,
 ) -> tuple[str, list[str]]:
     info = tmap[tid]
     st, events = parse_codex_thread(tid, info, h_con, min_step, max_step, max_user_chars, max_reply_chars, build_events=True)
@@ -1522,6 +1714,7 @@ def format_codex_digest(
         f"Store: ~/.codex (max_step_index={st['max_step_index']}; slice min={min_step} max={max_step})",
         f"Time(Local): {st['start_local']} -> {st['end_local']} | UserTurns: {st['user_turn_count']} | CmdErr: {st['error_steps']}",
         f"Models: {st['models']} | Git: commit={st['git']['commit']} push={st['git']['push']} | GPU: {st['gpu']}",
+        *traffic_header(st, summary),
         f"FilesEdited({len(st['files_edited'])}): {st['files_edited'][:35]}",
         "Anchor note: cite `step=N` below (Codex rollout_ordinal).",
         "",
@@ -1715,7 +1908,8 @@ def cmd_index(args: argparse.Namespace) -> int:
             line += f" {gstr:>8}"
         if has_swm:
             line += f" {x.get('swarm_calls', 0):3d}"
-        print(line + f" {tag}{x['title'][:46]}")
+        signals = traffic_summary(x)
+        print(line + f" {tag}{x['title'][:46]}" + (f" | {signals}" if signals else ""))
     return 0
 
 
@@ -1774,14 +1968,20 @@ def cmd_digest(args: argparse.Namespace) -> int:
         eff_max = args.max_step if is_root_target else None
         prefix = f"{idx:02d}" if is_root_target else f"ref{idx:02d}"
         out_path = args.out_dir / f"{prefix}_{cid[:8]}.txt"
+        summary: dict[str, Any] = {}
+
+        def write_digest(text: str, links: str) -> None:
+            out_path.write_text(text, encoding="utf-8")
+            signals = traffic_summary(summary)
+            suffix = f" | {signals}" if signals else ""
+            print(f"WROTE {out_path} [{harness}] ({len(text)} chars, {links}){suffix}")
 
         if harness == "antigravity":
             text, child_ids, ref_ids = format_agy_digest(
                 cid, str(extra), agy_meta, agy_children, agy_t2id,
-                eff_min, eff_max, args.max_user_chars, args.max_reply_chars,
+                eff_min, eff_max, args.max_user_chars, args.max_reply_chars, summary,
             )
-            out_path.write_text(text, encoding="utf-8")
-            print(f"WROTE {out_path} [antigravity] ({len(text)} chars, refs={len(ref_ids)}, linked_children={len(child_ids)})")
+            write_digest(text, f"refs={len(ref_ids)}, linked_children={len(child_ids)}")
             if args.follow_refs and is_root_target:
                 for rid in ref_ids:
                     if ("antigravity", rid) not in seen and len(queue) < initial_len + args.max_followed_refs:
@@ -1800,9 +2000,8 @@ def cmd_digest(args: argparse.Namespace) -> int:
                 print(f"  + exported {len(child_ids)} child digests under {cdir}")
         elif harness == "claude":
             jpath: Path = extra
-            text, sub_files = format_claude_digest(jpath, eff_min, eff_max, args.max_user_chars, args.max_reply_chars)
-            out_path.write_text(text, encoding="utf-8")
-            print(f"WROTE {out_path} [claude] ({len(text)} chars, linked_children={len(sub_files)})")
+            text, sub_files = format_claude_digest(jpath, eff_min, eff_max, args.max_user_chars, args.max_reply_chars, summary)
+            write_digest(text, f"linked_children={len(sub_files)}")
             if args.include_children and sub_files:
                 cdir = args.out_dir / f"{prefix}_{cid[:8]}_children"
                 cdir.mkdir(parents=True, exist_ok=True)
@@ -1813,10 +2012,9 @@ def cmd_digest(args: argparse.Namespace) -> int:
         elif harness == "codex":
             text, child_ids = format_codex_digest(
                 cid, codex_tmap, codex_children, codex_h_con,
-                eff_min, eff_max, args.max_user_chars, args.max_reply_chars,
+                eff_min, eff_max, args.max_user_chars, args.max_reply_chars, summary,
             )
-            out_path.write_text(text, encoding="utf-8")
-            print(f"WROTE {out_path} [codex] ({len(text)} chars, linked_children={len(child_ids)})")
+            write_digest(text, f"linked_children={len(child_ids)}")
             if args.include_children and child_ids:
                 cdir = args.out_dir / f"{prefix}_{cid[:8]}_children"
                 cdir.mkdir(parents=True, exist_ok=True)
